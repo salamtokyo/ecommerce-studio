@@ -1,7 +1,7 @@
 """Vérifie un scénario avant fabrication. Usage : python controle.py episodes/x.json"""
 import json, re, sys, unicodedata
 from casting import CASTING
-QUI = ['kenzo', 'plug', 'raplapla', 'policier', 'nuqea'] + list(CASTING); ACTIONS = ['rien', 'coffre', 'carton', 'sirene', 'live', 'dodo']; LIEUX = ['parking', 'chambre']
+QUI = ['kenzo', 'plug', 'raplapla', 'policier', 'nuqea', 'vendeur'] + list(CASTING); ACTIONS = ['rien', 'coffre', 'carton', 'sirene', 'live', 'dodo']; LIEUX = ['parking', 'chambre', 'kebab']
 JEUX = ['neutre', 'parano', 'menace', 'choque', 'colere', 'vexe', 'fier', 'emerveille', 'happy', 'worried', 'laugh', 'skeptic']
 SANTE = r'orthop|douleur|mal (au|de|a la) (dos|cou|nuque|tete)|soign|soulag|\bgueri|therap|\bkine|medecin|medical|cervical|torticolis|arthrose|migraine|insomni|clinique'
 GROS = r'\b(putain|merde|connard|connasse|conne?s?|encul\w*|pute|batard\w*|nique\w*|ntm|fdp|tg|salope|bordel|couilles?|chier|chiant\w*|bite)\b'
@@ -9,7 +9,7 @@ SENSIBLE = r'\b(cocaine|coke|heroine|cannabis|shit|beuh|weed|drogue|flingue|kala
 plat = lambda t: unicodedata.normalize('NFD', t.lower().replace('’', "'")).encode('ascii', 'ignore').decode()
 def verifie(ep):
     e = []; R = ep.get('repliques') or []
-    if ep.get('lieu') not in LIEUX: e.append(f"lieu doit être parking ou chambre")
+    if ep.get('lieu') not in LIEUX: e.append(f"lieu doit être parking, chambre ou kebab")
     if not 5 <= len(R) <= 12: e.append(f'il faut 5 à 12 répliques (ici {len(R)})')
     mots = 0; vu = set()
     for i, r in enumerate(R, 1):
@@ -31,7 +31,7 @@ def verifie(ep):
     if not 35 <= mots <= 105: e.append(f'il faut 35 à 105 mots en tout (ici {mots})')
     if ep.get('lieu') == 'parking' and 'carton' in vu: e.append('action carton : seulement dans la chambre')
     if ep.get('lieu') == 'chambre' and 'coffre' in vu: e.append('action coffre : seulement dans le parking')
-    if not ({'coffre', 'carton'} & vu): e.append("l'oreiller neuf doit apparaître (action coffre au parking, carton dans la chambre)")
+    if not ({'coffre', 'carton'} & vu): e.append("l'oreiller neuf doit apparaître (action coffre au parking, carton dans la chambre ou au kebab)")
     ap = [i for i, r in enumerate(R) if r.get('action') in ('coffre', 'carton')]; dd = [i for i, r in enumerate(R) if r.get('action') == 'dodo']
     if any(r.get('qui') == 'nuqea' and (not ap or i < ap[0]) for i, r in enumerate(R)): e.append("nuqea ne parle qu'après être apparu")
     po = [i for i, r in enumerate(R) if r.get('action') == 'sirene']; pq = [i for i, r in enumerate(R) if r.get('qui') == 'policier']

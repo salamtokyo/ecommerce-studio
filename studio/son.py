@@ -18,9 +18,11 @@ def ronfle(d, p, h):
     t = T(d); c = ((t + p) % 3.0) / 3.0; e = np.where(c < .42, np.abs(np.sin(np.pi * c / .42)) ** 1.5, 0); s = np.where((c > .5) & (c < .85), np.sin(np.pi * (c - .5) / .35) ** 2, 0)
     trem = .5 + .5 * np.sign(np.sin(2 * np.pi * h * t + 1.5 * np.sin(2 * np.pi * 3 * t))); return filt(bruit(len(t)), 90, 620) * e * trem * .75 + filt(bruit(len(t)), 900, 2600) * s * .05
 def grillon(d): t = T(d); return np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 21 * t) > 0) * ((t % .95) < .38) * .012
+def grille(d): t = T(d); return filt(bruit(len(t)), 1800, 8500) * (.5 + .5 * np.sin(2 * np.pi * 6.3 * t)) * .021
 def ambiance(lieu, d):
     t = T(d); b = np.cumsum(bruit(len(t))); b = filt(b, 45, 300); b = b / (np.std(b) + 1e-9)
     if lieu == 'parking': return b * .011 + sum(np.sin(2 * np.pi * f * t) * a for f, a in ((100, .006), (200, .004), (400, .0016))) * (1 + .3 * (np.sin(t * 37) * np.sin(t * 13.3) > .55))
+    if lieu == 'kebab': return b * .006 + grille(d) + np.sin(2 * np.pi * 100 * t) * .005 + np.sin(2 * np.pi * 50 * t) * .004 * (1 + .3 * (np.sin(t * 37) * np.sin(t * 13.3) > .55))
     return b * .007 + grillon(d) * .5
 def bouche(tr, n):
     h = SR // FPS; v = np.array([np.sqrt(np.mean(tr[i * h:(i + 1) * h] ** 2)) if (i + 1) * h <= len(tr) else 0 for i in range(n)]); p = np.percentile(v[v > 1e-3], 88) if (v > 1e-3).any() else 1; m = np.clip(v / p, 0, 1) ** .7; m[v < p * .1] = 0
@@ -53,7 +55,7 @@ def main(epf, d, version):
     for l in L:
         p = l['pre']
         if l['action'] == 'coffre': pose(clonk(), p + .1); pose(whoosh(.6), p + .15, g=.7); pose(lueur(), p + .35); pose(boum(), p + .4, g=.5)
-        if l['action'] == 'carton': pose(whoosh(.3), p); pose(clonk(), p + .12, g=.6); pose(lueur(), p + .2)
+        if l['action'] == 'carton': pose(whoosh(.3), p); pose(clonk(), p + .12, g=.6); pose(lueur(), p + .2); pose(grille(.9), p, g=1.2) if ep['lieu'] == 'kebab' else None
         if l['action'] == 'sirene': pose(sirene((td or carte) - p), p); pose(boum(), p, g=.6)
         if l['action'] == 'live': pose(clonk(), p, g=.3)
         if l['action'] == 'dodo': pose(boum(), p, g=.7); [pose(ronfle(carte - p - .1, x, h), p + .1, g=.6) for x, h in ((0, 27), (1.3, 34))]

@@ -1,0 +1,78 @@
+{
+ "id": "kebab",
+ "idee": "Raplapla, vieil oreiller jaloux et toxique, suit Kenzo dans un kebab à 4 h du mat, se dispute avec le vendeur, et explose quand un oreiller neuf sort du carton de frites avant de découvrir qu'il sert de torchon au comptoir",
+ "lieu": "kebab",
+ "accroche": "4 H DU MAT|ÇA TOURNE",
+ "repliques": [
+  {
+   "qui": "raplapla",
+   "texte": "À 4 h, tu me sors du lit pour un kebab, gros [BIP] ?!",
+   "propre": "À 4 h, tu me sors du lit pour un kebab, espèce d'égoïste ?!",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "T'étais réveillé. Tu râles même en dormant.",
+   "jeu": "fier",
+   "action": "rien"
+  },
+  {
+   "qui": "vendeur",
+   "texte": "Essuie-le, il dégouline sur mes frites.",
+   "jeu": "menace",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Ma bave, c'est du patrimoine. Ta broche tourne depuis 2019, [BIP] !",
+   "propre": "Ma bave, c'est du patrimoine. Ta broche tourne depuis 2019, espèce de crasseux !",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "Deux sauces, des frites, et vous deux, fermez-la !",
+   "jeu": "choque",
+   "action": "rien"
+  },
+  {
+   "qui": "vendeur",
+   "texte": "Ouvre le carton. On t'a livré un remplacement.",
+   "jeu": "menace",
+   "action": "carton"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Un oreiller neuf dans les frites ?! Tu me remplaces par une frite, [BIP] ?!",
+   "propre": "Un oreiller neuf dans les frites ?! Tu me remplaces par une frite, et puis quoi ?!",
+   "jeu": "choque",
+   "action": "rien"
+  },
+  {
+   "qui": "nuqea",
+   "texte": "Jaloux d'un truc encore compressé ? Je suis pas déplié.",
+   "jeu": "fier",
+   "action": "rien"
+  },
+  {
+   "qui": "vendeur",
+   "texte": "Le neuf sert à essuyer le comptoir après les kebabs.",
+   "jeu": "fier",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Six ans de crasse pour rien... il suffisait d'être neuf, [BIP] !",
+   "propre": "Six ans de crasse pour rien... il suffisait d'être neuf, franchement !",
+   "jeu": "colere",
+   "action": "dodo"
+  }
+ ],
+ "ellipse": "4 H 12",
+ "fin": "Mémoire de forme.",
+ "fin2": "Frites non comprises.",
+ "legende": "« À 4 h, tu me sors du lit pour un kebab » 💀 Tag celui dont l'oreiller neuf sert de torchon.",
+ "hashtags": ["#humour", "#kebab", "#oreiller"],
+ "commentaires": []
+}

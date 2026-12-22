@@ -3,7 +3,8 @@ Usage : python voix.py episodes/x.json work/x bipee|propre"""
 import sys, os, json, re, time, numpy as np, soundfile as sf
 ICI = os.path.dirname(os.path.abspath(__file__)); SR = 24000
 from casting import CASTING
-VITESSE = {'kenzo': 1.12, 'plug': 1.14, 'raplapla': 1.14, 'policier': 1.14, 'nuqea': 1.05}
+VITESSE = {'kenzo': 1.12, 'plug': 1.14, 'raplapla': 1.14, 'policier': 1.14, 'nuqea': 1.05, 'vendeur': 1.12}
+REVOIX = {'vendeur': 'policier'}
 MODELE = os.environ.get('TTS_MODELE', 'Qwen/Qwen3-TTS-12Hz-1.7B-Base')
 def modele():
     if os.path.isdir(MODELE): return MODELE
@@ -14,7 +15,7 @@ def modele():
     raise SystemExit('Impossible de télécharger le modèle de voix. Relance le bouton 2 dans une heure.')
 def texte(r, version): return (r.get('propre') or r['texte'].replace('[BIP]', '')) if version == 'propre' else r['texte']
 CRIE = ('colere', 'choque')      # ces humeurs utilisent la voix qui explose (voix_ref/<perso>_crie.wav)
-def voix_de(r): q = getattr(CASTING.get(r['qui']), 'VOIX', r['qui']); return q + '_crie' if r.get('jeu') in CRIE and os.path.exists(f'{ICI}/voix_ref/{q}_crie.wav') else q
+def voix_de(r): q = getattr(CASTING.get(r['qui']), 'VOIX', REVOIX.get(r['qui'], r['qui'])); return q + '_crie' if r.get('jeu') in CRIE and os.path.exists(f'{ICI}/voix_ref/{q}_crie.wav') else q
 def relief(y):
     """Mesure le jeu : variations de hauteur (demi-tons) + variations de volume. Plus c'est haut, moins c'est plat."""
     h = []; v = []

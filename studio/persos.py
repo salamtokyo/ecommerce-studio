@@ -33,7 +33,18 @@ def policier(p):
     cap = '<path d="M58 70 Q52 34 100 30 Q148 34 142 70 Q100 56 58 70Z" fill="#1D2F5E"/><path d="M58 70 Q100 54 142 70 L142 79 Q100 64 58 79Z" fill="#11151F"/><path d="M62 78 Q100 62 138 78 Q124 88 100 86 Q76 88 62 78Z" fill="#0B0E16"/><circle cx="100" cy="50" r="8" fill="#F2C14E"/>'
     mou = '<path d="M100 105 q-13 -6 -24 8 q13 5 24 -2 q11 7 24 2 q-11 -14 -24 -8Z" fill="#5a3a22"/>'
     return _add(s, '', cap + mou)
-HUM = {'kenzo': (kenzo, 1.74), 'plug': (plug, 1.86), 'policier': (policier, 1.8)}
+def vendeur(p):
+    ext = ('<rect x="88" y="214" width="24" height="22" rx="2" fill="#DCD4C4" stroke="#B8AEA0" stroke-width="2"/>'
+           '<path d="M74 226 q12 8 20 -2 q12 -12 26 -4" stroke="#C83232" stroke-width="3" fill="none"/>'
+           '<ellipse cx="120" cy="242" rx="8" ry="5" fill="#D94A38" opacity=".85"/>'
+           '<path d="M62 266 h76" stroke="#C83232" stroke-width="5"/>')
+    s = generic(p, skin='#C68E68', hair='#2A211B', top='#2E2A28', pants='#1F2229', shoe='#15161B', hairstyle='bald', extra=ext, apron='#F2EDE2', headband='#C83232')
+    cap = ('<path d="M56 62 Q60 30 100 24 Q140 30 144 62 L132 70 Q100 58 68 70Z" fill="#F7F4EC" stroke="#CFC8B8" stroke-width="3"/>'
+           '<path d="M56 62 L44 74 L72 78 M144 62 L156 74 L128 78" fill="#E6E0D2" stroke="#CFC8B8" stroke-width="2.5"/>'
+           '<path d="M74 50 Q100 40 126 50" stroke="#D94A38" stroke-width="4" fill="none"/>')
+    mou = '<path d="M100 126 q-9 -4 -17 3 q9 3 17 -1 q8 4 17 -3 q-8 -7 -17 1Z" fill="#2A211B"/>'
+    return _add(s, '', cap + mou)
+HUM = {'kenzo': (kenzo, 1.74), 'plug': (plug, 1.86), 'policier': (policier, 1.8), 'vendeur': (vendeur, 1.78)}
 def humain(nom, e, uid, **k):
     s = pose(HUM[nom][0](uid), uid, 'g', e, **k)
     return s
