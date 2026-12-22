@@ -1,0 +1,79 @@
+{
+ "id": "pensiontest2",
+ "idee": "Raplapla veut une pension alimentaire pour six ans de bave",
+ "lieu": "chambre",
+ "accroche": "Pension alimentaire|pour 6 ans de bave",
+ "repliques": [
+  {
+   "qui": "raplapla",
+   "texte": "Six ans de bave, tu me dois une pension, gros [BIP] !",
+   "propre": "Six ans de bave, tu me dois une pension, gros profiteur !",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "T'es un oreiller, pas mon ex. Redescends un peu.",
+   "jeu": "fier",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Redescends ?! J'ai encaissé tes ronflements à 3 h du matin, sale [BIP] !",
+   "propre": "Redescends ?! J'ai encaissé tes ronflements à 3 h du matin, sale traître !",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "Tu ronflais plus fort que moi, t'as réveillé les voisins !",
+   "jeu": "choque",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "C'est ça, crache sur six ans de service, petit [BIP] !",
+   "propre": "C'est ça, crache sur six ans de service, petit ingrat !",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "nuqea",
+   "texte": "Moi, je sors du carton et je reprends ma forme. Lui, jamais.",
+   "jeu": "fier",
+   "action": "carton"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Ferme-la, l'intrus ! J'ai six ans de factures en retard !",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "Lui il a un creux pour ma tête, toi t'as que ma bave.",
+   "jeu": "fier",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Bon, ronflez. Je vous envoie l'huissier demain.",
+   "jeu": "menace",
+   "action": "dodo"
+  }
+ ],
+ "ellipse": "10 MINUTES PLUS TARD",
+ "fin": "Pension refusée.",
+ "fin2": "Bave non remboursée.",
+ "legende": "Il réclame une pension pour 6 ans de bave 💀 Tag celui qui doit des sous à son oreiller.",
+ "hashtags": [
+  "#humour",
+  "#oreiller",
+  "#couple"
+ ],
+ "commentaires": [],
+ "duree": 30,
+ "format": "vertical",
+ "ton": "cash",
+ "soustitres": true
+}
