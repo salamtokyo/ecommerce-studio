@@ -1,0 +1,51 @@
+name: "2. Fabriquer la vidéo"
+run-name: "Fabriquer : ${{ inputs.nom || 'dernier sketch écrit' }} (${{ inputs.version }})"
+on:
+  workflow_dispatch:
+    inputs:
+      nom: { description: "Nom du sketch (vide = le dernier écrit)", required: false, default: "" }
+      version:
+        description: "bipée = tes posts · propre = pour payer de la pub"
+        type: choice
+        options: ["bipée", "propre", "les deux"]
+        default: "bipée"
+  workflow_call:
+    inputs:
+      nom: { type: string, required: true }
+      version: { type: string, required: true }
+permissions: { contents: write }
+jobs:
+  fabriquer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      NOM: ${{ inputs.nom }}
+      VERSION: ${{ inputs.version }}
+      PLAYWRIGHT_BROWSERS_PATH: /home/runner/pw
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: studio/requirements.txt }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: voix-qwen3-tts-1.7b-v1 }
+      - name: Installer le studio
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg sox >/dev/null
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r studio/requirements.txt
+          python -m playwright install --with-deps chromium >/dev/null
+          (cd studio && npm install --silent)
+      - name: Fabriquer (voix, son, images, montage)
+        run: |
+          [ -n "$NOM" ] || NOM=$(cat episodes/dernier.txt); [[ "$NOM" =~ ^[a-z0-9-]+$ ]] || { echo "::error::Nom invalide"; exit 1; }
+          echo "NOM=$NOM" >> $GITHUB_ENV
+          case "$VERSION" in propre) L="propre";; "les deux") L="bipee propre";; *) L="bipee";; esac
+          for v in $L; do bash studio/fabriquer.sh "$NOM" $v; done
+      - uses: actions/upload-artifact@v4
+        with: { name: "video-${{ env.NOM }}", path: "out/${{ env.NOM }}*" }
+      - name: Ranger la vidéo dans out/
+        run: |
+          git config user.name studio-bot; git config user.email studio-bot@users.noreply.github.com
+          git add out; git commit -m "Vidéo $NOM" || true; git pull --rebase -q; git push
+          echo "## Vidéo prête : [out/$NOM.mp4](https://github.com/$GITHUB_REPOSITORY/blob/main/out/)" >> $GITHUB_STEP_SUMMARY

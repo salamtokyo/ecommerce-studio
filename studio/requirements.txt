@@ -1,0 +1,6 @@
+qwen-tts==0.1.1
+playwright
+numpy
+scipy
+soundfile
+huggingface_hub

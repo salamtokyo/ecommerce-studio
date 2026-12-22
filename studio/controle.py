@@ -1,0 +1,46 @@
+"""Vérifie un scénario avant fabrication. Usage : python controle.py episodes/x.json"""
+import json, re, sys, unicodedata
+QUI = ['kenzo', 'plug', 'raplapla', 'policier', 'nuqea']; ACTIONS = ['rien', 'coffre', 'carton', 'sirene', 'live', 'dodo']; LIEUX = ['parking', 'chambre']
+JEUX = ['neutre', 'parano', 'menace', 'choque', 'colere', 'vexe', 'fier', 'emerveille', 'happy', 'worried', 'laugh', 'skeptic']
+SANTE = r'orthop|douleur|mal (au|de|a la) (dos|cou|nuque|tete)|soign|soulag|gueri|therap|\bkine|medecin|medical|cervical|torticolis|arthrose|migraine|insomni|clinique'
+GROS = r'\b(putain|merde|connard|connasse|conne?s?|encul\w*|pute|batard\w*|nique\w*|ntm|fdp|tg|salope|bordel|couilles?|chier|chiant\w*|bite)\b'
+SENSIBLE = r'\b(cocaine|coke|heroine|cannabis|shit|beuh|weed|drogue|flingue|kalash|dieu|allah|jesus|wallah|juif|arabe|noir de|gros lard|sexe|sexy|nude|porno)\b'
+plat = lambda t: unicodedata.normalize('NFD', t.lower().replace('’', "'")).encode('ascii', 'ignore').decode()
+def verifie(ep):
+    e = []; R = ep.get('repliques') or []
+    if ep.get('lieu') not in LIEUX: e.append(f"lieu doit être parking ou chambre")
+    if not 5 <= len(R) <= 12: e.append(f'il faut 5 à 12 répliques (ici {len(R)})')
+    mots = 0; vu = set()
+    for i, r in enumerate(R, 1):
+        t = r.get('texte', ''); mots += len(re.findall(r'\w+', t)); a = r.get('action', 'rien')
+        if r.get('qui') not in QUI: e.append(f'réplique {i} : personnage inconnu')
+        if r.get('jeu') not in JEUX: e.append(f'réplique {i} : jeu inconnu')
+        if a not in ACTIONS: e.append(f'réplique {i} : action inconnue')
+        if a != 'rien' and a in vu: e.append(f'action {a} utilisée deux fois')
+        vu.add(a)
+        if len(re.findall(r'\w+', t)) > 16: e.append(f'réplique {i} trop longue (16 mots maximum)')
+        if '[BIP]' in t and not re.search(r'\[BIP\]\s*[!?.…]*$', t): e.append(f'réplique {i} : [BIP] seulement en tout dernier mot de la réplique')
+        if t.count('[BIP]') > 1: e.append(f'réplique {i} : un seul [BIP]')
+        if '[BIP]' in t and (not r.get('propre') or 'BIP' in r['propre']): e.append(f'réplique {i} : il manque la version « propre » sans [BIP]')
+    if not 35 <= mots <= 105: e.append(f'il faut 35 à 105 mots en tout (ici {mots})')
+    if ep.get('lieu') == 'parking' and 'carton' in vu: e.append('action carton : seulement dans la chambre')
+    if ep.get('lieu') == 'chambre' and 'coffre' in vu: e.append('action coffre : seulement dans le parking')
+    if not ({'coffre', 'carton'} & vu): e.append("l'oreiller neuf doit apparaître (action coffre au parking, carton dans la chambre)")
+    ap = [i for i, r in enumerate(R) if r.get('action') in ('coffre', 'carton')]; dd = [i for i, r in enumerate(R) if r.get('action') == 'dodo']
+    if any(r.get('qui') == 'nuqea' and (not ap or i < ap[0]) for i, r in enumerate(R)): e.append("nuqea ne parle qu'après être apparu")
+    po = [i for i, r in enumerate(R) if r.get('action') == 'sirene']; pq = [i for i, r in enumerate(R) if r.get('qui') == 'policier']
+    if pq and (not po or po[0] != pq[0]): e.append('la première réplique du policier doit porter action sirene')
+    if po and not pq: e.append('action sirene : il faut un policier qui parle')
+    if dd and (dd[0] != len(R) - 1 or R[-1].get('qui') != 'raplapla'): e.append("action dodo : seulement sur la dernière réplique, dite par raplapla (les autres dorment)")
+    if ep.get('lieu') == 'parking' and any(r.get('qui') == 'raplapla' and r.get('action') != 'dodo' for r in R): e.append("au parking, raplapla ne parle qu'à la fin (action dodo)")
+    tout = plat(' '.join(str(ep.get(k, '')) for k in ('accroche', 'ellipse', 'fin', 'fin2', 'legende')) + ' ' + ' '.join(ep.get('hashtags', []) + ep.get('commentaires', [])) + ' ' + ' '.join(r.get('texte', '') + ' ' + (r.get('propre') or '') for r in R))
+    for nom, rg in (('santé', SANTE), ('gros mot en clair', GROS), ('sujet interdit', SENSIBLE)):
+        if m := re.search(rg, tout): e.append(f'{nom} : « {m.group(0)} » est interdit')
+    ac = ep.get('accroche', '').split('|')
+    if not 1 <= len(ac) <= 2 or max(map(len, ac)) > 20: e.append('accroche : 1 ou 2 lignes de 20 caractères maximum, séparées par |')
+    if max(len(ep.get('fin', '')), len(ep.get('fin2', ''))) > 30: e.append('fin et fin2 : 30 caractères maximum')
+    return e
+if __name__ == '__main__':
+    e = verifie(json.load(open(sys.argv[1])))
+    for x in e: print('::error::' + x)
+    print('Scénario conforme.' if not e else f'{len(e)} point(s) à corriger dans {sys.argv[1]}'); sys.exit(bool(e))

@@ -1,0 +1,40 @@
+name: "1. Écrire un sketch"
+run-name: "Écrire : ${{ inputs.idee }}"
+on:
+  workflow_dispatch:
+    inputs:
+      idee: { description: "Ton idée en une phrase (ex. Raplapla fait un live pour balancer Kenzo)", required: true }
+      nom: { description: "Nom court (vide = automatique)", required: false, default: "" }
+      enchainer: { description: "Fabriquer la vidéo tout de suite après", type: boolean, default: false }
+permissions: { contents: write }
+jobs:
+  ecrire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs: { nom: "${{ steps.e.outputs.nom }}" }
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      IDEE: ${{ inputs.idee }}
+      NOM: ${{ inputs.nom }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Préparer l'IA gratuite (sans clé)
+        if: env.GEMINI_API_KEY == ''
+        run: |
+          mkdir -p /tmp/ll && cd /tmp/ll
+          gh release download --repo ggml-org/llama.cpp --pattern '*bin-ubuntu-x64.*' && (tar xzf *.tar.gz 2>/dev/null || unzip -q *.zip)
+          for k in 1 2 3 4 5; do curl -sfL --retry 3 -o m.gguf https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/main/gemma-4-12b-it-qat-q4_0.gguf && break; echo "nouvel essai"; sleep $((k*40)); done
+          ls -la m.gguf; echo "LLAMA=$(find /tmp/ll -name llama-server -type f | head -1)" >> $GITHUB_ENV; echo "MODELE_LLM=/tmp/ll/m.gguf" >> $GITHUB_ENV
+      - name: Écrire et contrôler le scénario
+        id: e
+        run: python studio/ecrire.py "$IDEE" "$NOM"
+      - name: Ranger le scénario
+        run: |
+          git config user.name studio-bot; git config user.email studio-bot@users.noreply.github.com
+          git add episodes; git commit -m "Scénario ${{ steps.e.outputs.nom }}"; git pull --rebase -q; git push
+  fabriquer:
+    needs: ecrire
+    if: inputs.enchainer
+    uses: ./.github/workflows/2-fabriquer.yml
+    with: { nom: "${{ needs.ecrire.outputs.nom }}", version: "bipée" }

@@ -1,0 +1,16 @@
+{
+ "id": "mousse", "lieu": "parking", "accroche": "Il vend un truc|TROP moelleux",
+ "repliques": [
+  {"qui": "kenzo", "texte": "T'as le truc ?", "jeu": "parano", "action": "rien"},
+  {"qui": "plug", "texte": "Parle moins fort, fils de [BIP] !", "propre": "Parle moins fort ! T'es malade ou quoi ?", "jeu": "menace", "action": "rien"},
+  {"qui": "plug", "texte": "Mémoire de forme. De la pure.", "jeu": "fier", "action": "coffre"},
+  {"qui": "kenzo", "texte": "Oh le [BIP] !", "propre": "Oh la la la la !", "jeu": "emerveille", "action": "rien"},
+  {"qui": "plug", "texte": "Le dernier qui l'a testé, il a raté son propre mariage.", "jeu": "menace", "action": "rien"},
+  {"qui": "policier", "texte": "Police ! C'est quoi, ça ?!", "jeu": "colere", "action": "sirene"},
+  {"qui": "plug", "texte": "C'est... un oreiller, chef.", "jeu": "worried", "action": "rien"},
+  {"qui": "policier", "texte": "Reculez. Je vais devoir tester.", "jeu": "skeptic", "action": "rien"},
+  {"qui": "raplapla", "texte": "Et moi, je pue, c'est ça ?!", "jeu": "colere", "action": "dodo"}
+ ],
+ "ellipse": "3 H PLUS TARD", "fin": "Mémoire de forme.", "fin2": "Casier vierge.",
+ "legende": "Il a dit « juste deux minutes » 💀 Tag celui qui finirait dans le coffre.", "hashtags": ["#humour", "#sommeil", "#oreiller"]
+}
