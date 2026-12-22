@@ -5,6 +5,10 @@ import numpy as np
 from persos import *
 from rigx import place, held
 W, H, FPS = 1080, 1920, 30
+FORMATS = {'vertical': (1080, 1920), 'carre': (1080, 1080), 'horizontal': (1920, 1080)}
+def regle_format(f):
+    global W, H; W, H = FORMATS.get(f or 'vertical', FORMATS['vertical'])
+def large(): return H < 1500       # carré ou horizontal
 ICI = os.path.dirname(os.path.abspath(__file__))
 COUL = {'kenzo': '#FFFFFF', 'plug': '#B9A6FF', 'raplapla': '#FFD24A', 'policier': '#8FD0FF', 'nuqea': '#9BF0D0'}
 def E(u): u = max(0., min(1., u)); return u * u * (3 - 2 * u)
@@ -41,6 +45,11 @@ class Film:
         if q in CASTING: return d['raplapla'] if s.lieu == 'chambre' else (0, .34, .95)
         return d[q]
     def cam(s, t):
+        c = s.cam0(t)
+        if large() and t >= s.t_dodo: c = [c[0], c[1] + .16, c[2] + .1, c[3], c[4] + .16, c[5]]
+        elif large(): c = [c[0], c[4] + (c[1] - c[4]) * .86, c[5] + (c[2] - c[5]) * .84, c[3], c[4] - .04, c[5]]   # on se rapproche : l'image est moins haute
+        return c
+    def cam0(s, t):
         k = s.ligne(t); l = s.L[k]; u = (t - l['pre']) / max(.5, l['fin'] - l['pre'])
         fin = s.tl['carte']
         if s.t_dodo <= t:
@@ -74,7 +83,9 @@ class Film:
         return e
     def humain(s, q, t, c, l):
         parle = l['qui'] == q and l['deb'] - .05 <= t <= l['fin'] + .1; e = s.expr(q, t, parle, l); m = s.bouche(q, t) if parle else 0
-        x, y, z = s.pos(q, t); X, Y, S = ech(c, (x, y, z), HUM[q][1], 352); sx = -1 if x > 0 else 1; ph = len(q) * 1.7
+        x, y, z = s.pos(q, t); X, Y, S = ech(c, (x, y, z), HUM[q][1], 352)
+        if not parle and proj(c, (x, 1, z))[2] < 1.4: return ''     # trop près de la caméra : il masquerait celui qui parle
+        sx = -1 if x > 0 else 1; ph = len(q) * 1.7
         tr = 1.5 * math.sin(t * 38) if e['wide'] > .5 or (q == 'kenzo' and not parle and t < s.t_ouv) else 0
         aR, aL = (-8 + 3 * nz(t, ph), -12), (8 + 3 * nz(t, ph + 2), 12)
         rep = {'plug': ((-20, 62), (20, -62)), 'kenzo': ((-30, -125), (30, 125)) if s.t_ouv < t < s.t_pol else ((-8, -12), (8, 12))}.get(q, ((-8, -12), (8, 12)))
@@ -107,7 +118,7 @@ class Film:
             o += place(humain(q, e, q[:2] + 'z', head=(14, -9, -15)[i % 3] + br * 2, up=(4, 0, -4)[i % 3]), A, B, SS)
             for j in range(3):
                 u = ((t * .55 + i * .31 + j / 3) % 1); hx, hy, _ = proj(c, (x, 1.3, zz)); o += f'<text x="{hx+40+60*u:.0f}" y="{hy-60-190*u:.0f}" font-family="Pop" font-weight="900" font-size="{36+38*u:.0f}" fill="#fff" stroke="#1b1f3d" stroke-width="7" paint-order="stroke" opacity="{math.sin(math.pi*u):.2f}">Z</text>'
-        o = f'<clipPath id="ck"><rect x="-400" y="-400" width="1900" height="{ys+400:.0f}"/></clipPath><g clip-path="url(#ck)">{o}</g>'
+        o = f'<clipPath id="ck"><rect x="-3000" y="-400" width="8000" height="{ys+400:.0f}"/></clipPath><g clip-path="url(#ck)">{o}</g>'
         if s.rap: o += s.coussin(s.vieux, t, c, l, (.0, .60, .3) if s.lieu == 'parking' else (0, .5, .7), .52, -5, .3)
         return o
     def soustitre(s, t):
@@ -122,7 +133,7 @@ class Film:
                     for j, g in enumerate(lig):
                         sp = ''.join(f'<tspan fill="{"#FF4B4B" if x["m"].startswith("[BIP") else (col if t >= x["t"] else "#FFFFFF" if col != "#FFFFFF" else "#D9DCE6")}">{x["m"].replace("&","&amp;")}{" " if x is not g[-1] else ""}</tspan>' for x in g)
                         o += f'<text y="{j*fs*1.12:.0f}" text-anchor="middle" font-family="Pop" font-weight="900" font-size="{fs}" stroke="#11131B" stroke-width="{fs*.2:.0f}" stroke-linejoin="round" paint-order="stroke">{sp}</text>'
-                    return f'<g transform="translate(520 1330) scale({pop:.3f})">{o}</g>'
+                    px, py, k = (W / 2, H * .815, .74 if W > H else .8) if large() else (520, 1330, 1); return f'<g transform="translate({px} {py}) scale({pop*k:.3f})">{o}</g>'
         return ''
     def live(s, t):
         d0 = max(s.t_live, s.tl.get('titre_fin', 2.4)); a = seg(t, d0, d0 + .3); o = f'<g opacity="{a:.2f}"><rect x="60" y="250" width="170" height="66" rx="12" fill="#F0324B"/><text x="145" y="298" text-anchor="middle" font-family="Pop" font-weight="900" font-size="40" fill="#fff">LIVE</text><rect x="244" y="250" width="200" height="66" rx="12" fill="#000" opacity=".5"/><text x="344" y="297" text-anchor="middle" font-family="Pop" font-weight="700" font-size="36" fill="#fff">{int(12+ (t-s.t_live)**2*260)} vus</text>'
@@ -133,11 +144,14 @@ class Film:
             d = t - s.t_live - .5 - i * pas
             if d > 0 and p - i < 2.9: o += f'<text x="60" y="{1650 - max(0, p - i) * 56:.0f}" font-family="Pop" font-weight="700" font-size="38" fill="#fff" stroke="#000" stroke-width="6" paint-order="stroke" opacity="{min(1, d*5, max(0, (2.9-(p-i))*3)):.2f}">{x.replace('&','et').replace('<','')}</text>'
         for j in range(8):
-            u = (t * .5 + j * .137) % 1; o += f'<text x="{930+40*math.sin(u*9+j):.0f}" y="{1650-650*u:.0f}" font-size="{50+20*(j%3)}" fill="#ff4b6e" opacity="{(1-u):.2f}">♥</text>'
+            u = (t * .5 + j * .137) % 1; o += f'<text x="{(W/.62-210 if large() else 930)+40*math.sin(u*9+j):.0f}" y="{1650-650*u:.0f}" font-size="{50+20*(j%3)}" fill="#ff4b6e" opacity="{(1-u):.2f}">♥</text>'
         return o + '</g>'
     def carte(s, t):
+        if large(): return f'<rect width="{W}" height="{H}" fill="#1B1F3D"/><g transform="translate({W/2-540*.62:.0f} {H/2-990*.62:.0f}) scale(.62)">{s.carte0(t).split("/>", 1)[1]}</g>'
+        return s.carte0(t)
+    def carte0(s, t):
         u = t - s.tl['carte']; k = back(u, 0, .35); f = s.ep.get('fin', 'Mémoire de forme.'); p = s.ep.get('fin2', 'Casier vierge.')
-        return (f'<rect width="1080" height="1920" fill="#1B1F3D"/>{s.rayons(540, 800, 1500, .5, t).split('<circle')[0]}<g transform="translate(540 800) rotate({3*math.sin(t*2):.1f}) scale({2.5*k:.3f})">{oreiller("nuqea", None)}</g>'
+        return (f'<rect width="1080" height="1920" fill="#1B1F3D"/>{s.rayons(540, 800, 2600, .5, t).split('<circle')[0]}<g transform="translate(540 800) rotate({3*math.sin(t*2):.1f}) scale({2.5*k:.3f})">{oreiller("nuqea", None)}</g>'
                 f'<text x="540" y="1130" text-anchor="middle" font-family="Pop" font-weight="900" font-size="150" fill="#fff" opacity="{seg(u,.15,.35):.2f}">Nuqéa</text><text x="540" y="1230" text-anchor="middle" font-family="Pop" font-weight="800" font-size="62" fill="#FFD24A" opacity="{seg(u,.35,.55):.2f}">{f}</text><text x="540" y="1312" text-anchor="middle" font-family="Pop" font-weight="800" font-size="62" fill="#FFD24A" opacity="{seg(u,.9,1.05):.2f}">{p}</text>')
     def image(s, t):
         c = s.cam(t); k = s.ligne(t); l = s.L[k]; q = dict(ouvert=0 if t < s.t_ouv else back(t, s.t_ouv + .15, s.t_ouv + .8), police=0 if t < s.t_pol else (1 if t < s.t_dodo else 0), flick=t < s.t_ouv)
@@ -149,7 +163,7 @@ class Film:
                 if s.lieu == 'parking':
                     if t > s.t_ouv + .25:
                         X, Y, S = ech(c, s.pos('nuqea', t), .85, 280); ys = proj(c, (0, .70, -.2))[1]; a = seg(t, s.t_ouv + .3, s.t_ouv + .9)
-                        o += f'<clipPath id="ck"><rect x="-400" y="-400" width="1900" height="{ys+400:.0f}"/></clipPath><g clip-path="url(#ck)">{s.rayons(X, Y, 900*S, a, t)}<g opacity="{a:.2f}">{s.coussin("nuqea", t, c, l, larg=.85)}</g></g>'
+                        o += f'<clipPath id="ck"><rect x="-3000" y="-400" width="8000" height="{ys+400:.0f}"/></clipPath><g clip-path="url(#ck)">{s.rayons(X, Y, 900*S, a, t)}<g opacity="{a:.2f}">{s.coussin("nuqea", t, c, l, larg=.85)}</g></g>'
                 else:
                     if t > s.t_ouv - .05:
                         X2, Y2, S = proj(c, s.pos('nuqea', t))[0], proj(c, s.pos('nuqea', t))[1], ech(c, s.pos('nuqea', t), .62, 200)[2]; o += s.rayons(X2, Y2, 480 * S, back(t, s.t_ouv, s.t_ouv + .5), t)
@@ -160,19 +174,20 @@ class Film:
                 qs = sorted(s.hum + (['policier'] if s.pol and t > s.t_pol else []), key=lambda q: s.pos(q, t)[2])
                 o += ''.join(s.humain(q, t, c, l) for q in qs)
                 if s.lieu == 'parking' and s.vieux in CASTING: o += s.coussin(s.vieux, t, c, l, larg=.75)
-            o += '<rect width="1080" height="1920" fill="url(#vig)"/>'
-            if t > s.t_live and t < s.t_dodo: o += s.live(t)
+            o += '<rect width="%d" height="%d" fill="url(#vig)"/>' % (W, H)
+            if t > s.t_live and t < s.t_dodo: o += f'<g transform="translate(24 {-110 if W > H else -300}) scale(.62)">{s.live(t)}</g>' if large() else s.live(t)
             if s.t_dodo <= t < s.t_dodo + 1.5:
-                r = back(t, s.t_dodo, s.t_dodo + .2); o += f'<g transform="translate(540 420) rotate(-4) scale({r:.3f})"><rect x="-370" y="-80" width="740" height="150" rx="20" fill="#FFD24A"/><text y="36" text-anchor="middle" font-family="Pop" font-weight="900" font-size="92" fill="#15181F">{s.ep.get("ellipse","3 H PLUS TARD")}</text></g>'
+                r = back(t, s.t_dodo, s.t_dodo + .2); o += f'<g transform="translate({W/2:.0f} {H*.2 if large() else 420:.0f}) rotate(-4) scale({r*(.7 if large() else 1):.3f})"><rect x="-370" y="-80" width="740" height="150" rx="20" fill="#FFD24A"/><text y="36" text-anchor="middle" font-family="Pop" font-weight="900" font-size="92" fill="#15181F">{s.ep.get("ellipse","3 H PLUS TARD")}</text></g>'
             if t < s.tl.get('titre_fin', 2.4) and s.ep.get('accroche'):
                 r = 1.0 if t < .05 else 1 + .05 * math.sin(min(1, t / .25) * math.pi); a = 1 - seg(t, s.tl.get('titre_fin', 2.4) - .15, s.tl.get('titre_fin', 2.4)); lg = s.ep['accroche'].split('|'); fs = min(88, int(1500 / max(map(len, lg))))
-                o += f'<g transform="translate(540 330) scale({r:.3f})" opacity="{a:.2f}">' + ''.join(f'<rect x="{-len(x)*fs*.33-34:.0f}" y="{i*fs*1.42-fs*.98:.0f}" width="{len(x)*fs*.66+68:.0f}" height="{fs*1.36:.0f}" rx="18" fill="#fff"/><text y="{i*fs*1.42:.0f}" text-anchor="middle" font-family="Pop" font-weight="900" font-size="{fs}" fill="#15181F">{x}</text>' for i, x in enumerate(lg)) + '</g>'
-            o += s.soustitre(t)
+                o += f'<g transform="translate({W/2:.0f} {120 if large() else 330}) scale({r*(.7 if large() else 1):.3f})" opacity="{a:.2f}">' + ''.join(f'<rect x="{-len(x)*fs*.33-34:.0f}" y="{i*fs*1.42-fs*.98:.0f}" width="{len(x)*fs*.66+68:.0f}" height="{fs*1.36:.0f}" rx="18" fill="#fff"/><text y="{i*fs*1.42:.0f}" text-anchor="middle" font-family="Pop" font-weight="900" font-size="{fs}" fill="#15181F">{x}</text>' for i, x in enumerate(lg)) + '</g>'
+            if s.ep.get('soustitres', True): o += s.soustitre(t)
             for l2 in s.L:
-                if 0 <= t - l2['pre'] < .1 and l2.get('action') in ('sirene', 'dodo'): o += f'<rect width="1080" height="1920" fill="#fff" opacity="{.8*(1-(t-l2["pre"])/.1):.2f}"/>'
-        return c, q, f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">{o}</svg>'
+                if 0 <= t - l2['pre'] < .1 and l2.get('action') in ('sirene', 'dodo'): o += f'<rect width="{W}" height="{H}" fill="#fff" opacity="{.8*(1-(t-l2["pre"])/.1):.2f}"/>'
+        return c, q, f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">{o}</svg>'
 async def rendre(ep, tl, out, images):
     from playwright.async_api import async_playwright
+    regle_format(ep.get('format'))
     class Q(http.server.SimpleHTTPRequestHandler):
         def log_message(s, *a): pass
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=ICI)); threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -180,7 +195,7 @@ async def rendre(ep, tl, out, images):
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-accelerated-2d-canvas', '--disable-gpu-rasterization'])
         g = await b.new_page(viewport=dict(width=W, height=H)); g.on('pageerror', lambda e: print('ERREUR PAGE', e)); g.on('console', lambda m: print('CONSOLE', m.text[:300]) if m.type == 'error' else None)
-        await g.goto(f'http://127.0.0.1:{srv.server_port}/scene.html?lieu={ep["lieu"]}'); await g.wait_for_function('window.READY===true', timeout=45000)
+        await g.goto(f'http://127.0.0.1:{srv.server_port}/scene.html?lieu={ep["lieu"]}&w={W}&h={H}'); await g.wait_for_function('window.READY===true', timeout=45000)
         for i in images:
             c, q, o = F.image(i / FPS); u = await g.evaluate('([t,c,q,o])=>window.R(t,c,q,o)', [i / FPS, c, q, o]); open(f'{out}/f{i:05d}.jpg', 'wb').write(base64.b64decode(u.split(',', 1)[1]))
         await b.close()

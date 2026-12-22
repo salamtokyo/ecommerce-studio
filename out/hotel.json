@@ -1,0 +1,73 @@
+{
+ "id": "hotel",
+ "lieu": "chambre",
+ "accroche": "Il a dormi|AILLEURS",
+ "repliques": [
+  {
+   "qui": "raplapla",
+   "texte": "T'étais où cette nuit, espèce de [BIP] ?!",
+   "propre": "T'étais où cette nuit, espèce de traître ?!",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "Chez un pote. T'es de la police, maintenant ?",
+   "jeu": "fier",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Tu sens la plume. Tu sens l'HÔTEL, espèce de menteur !",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "C'était juste une nuit ! Il représente rien pour moi !",
+   "jeu": "choque",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Six ans que j'avale ta bave, gros [BIP] !",
+   "propre": "Six ans que j'avale ta bave, espèce de limace !",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "nuqea",
+   "texte": "Oh, c'est ça, ton ex ? Il est plat, le pauvre.",
+   "jeu": "fier",
+   "action": "carton"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "PLAT ?! Viens là, je vais t'éventrer !",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "Il a la mémoire de forme, lui. Toi, t'as que la rancune.",
+   "jeu": "fier",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Dors bien, mon chéri. J'ai toutes tes captures d'écran.",
+   "jeu": "menace",
+   "action": "dodo"
+  }
+ ],
+ "ellipse": "LE SOIR MÊME",
+ "fin": "Mémoire de forme.",
+ "fin2": "Zéro dossier sur toi.",
+ "legende": "« C'était juste une nuit » 💀 Ton oreiller sait tout. Tag celui qui bave.",
+ "hashtags": [
+  "#humour",
+  "#couple",
+  "#oreiller"
+ ],
+ "commentaires": []
+}

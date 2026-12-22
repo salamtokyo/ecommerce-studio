@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Raplapla Studio</title><meta name="robots" content="noindex"><meta name="theme-color" content="#FFCB2E"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Raplapla"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://api.github.com; font-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="appli/icone.png"><link rel="icon" href="appli/icone.png"><link rel="stylesheet" href="appli/style.css"></head>
+<body>
+<header><svg id="tete" viewBox="-160 -92 320 184" role="img" aria-label="Raplapla, l'oreiller"></svg><p id="bulle" aria-live="polite">Bon. On humilie qui aujourd'hui ?</p></header>
+<nav role="tablist"><button role="tab" id="t-creer" aria-controls="creer" aria-selected="true">Créer</button><button role="tab" id="t-videos" aria-controls="videos" aria-selected="false">Mes vidéos <span id="nb"></span></button></nav>
+<main>
+<section id="creer" role="tabpanel" aria-labelledby="t-creer">
+ <div id="encours"></div>
+ <label class="titre" for="idee">Ton idée</label>
+ <textarea id="idee" rows="4" maxlength="500" placeholder="Kenzo ramène un nouvel oreiller et dit que c'est juste un ami"></textarea>
+ <div class="idees" id="idees" aria-label="Idées toutes faites"></div>
+ <fieldset data-r="format"><legend>Format</legend><div class="choix formats">
+  <button data-v="vertical"><i style="width:18px;height:32px"></i>Vertical<small>TikTok, Reels, Shorts</small></button><button data-v="carre"><i style="width:27px;height:27px"></i>Carré<small>Facebook, Instagram</small></button><button data-v="horizontal"><i style="width:40px;height:23px"></i>Horizontal<small>YouTube, télé</small></button></div></fieldset>
+ <fieldset data-r="duree"><legend>Durée</legend><div class="choix"><button data-v="15">15 s</button><button data-v="30">30 s</button><button data-v="45">45 s</button><button data-v="60">60 s</button></div></fieldset>
+ <fieldset data-r="lieu"><legend>Décor</legend><div class="choix defile" id="lieux"></div>
+  <div id="libre" hidden><label for="decor">Décris le décor</label><input id="decor" maxlength="160" placeholder="Une laverie à minuit, une salle de sport…"><p class="aide">L'IA le construit de zéro. C'est plus long et parfois raté.</p></div></fieldset>
+ <fieldset data-r="ton"><legend>Ton</legend><div class="choix"><button data-v="piquant">Piquant<small>sans gros mots</small></button><button data-v="cash">Cash<small>bipé</small></button><button data-v="trash">Sans filtre<small>très bipé</small></button></div></fieldset>
+ <details><summary>Plus de réglages</summary>
+  <fieldset data-r="vedette"><legend>Vedette</legend><div class="choix defile" id="vedettes"></div></fieldset>
+  <label class="bascule"><input type="checkbox" id="soustitres" checked><span>Sous-titres</span></label>
+  <label class="bascule"><input type="checkbox" id="propre"><span>Version sans gros mots, pour la pub</span></label></details>
+ <div class="barre"><button id="lancer">Lancer la vidéo</button><p id="estime"></p></div>
+</section>
+<section id="videos" role="tabpanel" aria-labelledby="t-videos" hidden><div id="liste"></div></section>
+</main>
+<dialog id="fiche"><button class="fermer" aria-label="Fermer">Fermer</button><div id="contenu"></div></dialog>
+<dialog id="cle"><button class="fermer" aria-label="Fermer">Fermer</button><h2>Relie l'appli à GitHub</h2><p>À faire une seule fois sur ce téléphone. La clé reste ici et ne sert qu'à lancer des vidéos.</p>
+ <ol><li><a id="creecle" target="_blank" rel="noopener">Ouvre GitHub</a>. Le nom et l'autorisation sont déjà remplis.</li><li>Dans <b>Repository access</b>, choisis <b>Only select repositories</b>, puis <b>ecommerce-studio</b>.</li><li>Vérifie que <b>Actions</b> est sur <b>Read and write</b>, puis appuie sur <b>Generate token</b>.</li><li>Copie la clé et colle-la ici.</li></ol>
+ <label for="jeton">Clé GitHub</label><input id="jeton" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"><p class="erreur" id="errcle" role="alert"></p><button id="garder">Relier l'appli</button><button id="oublier" class="lien" hidden>Retirer la clé de ce téléphone</button></dialog>
+<div id="toast" role="status"></div>
+<script src="appli/humeurs.js"></script><script src="appli/appli.js"></script></body></html>

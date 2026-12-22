@@ -36,6 +36,33 @@ def compris(y, attendu):
     if _W is False: return 1.
     n = lambda t: re.sub(r'\W+', '', t.lower()); s = _W.transcribe(np.concatenate([np.zeros(4000), resample_poly(y, 2, 3), np.zeros(4000)]).astype('float32'), language='fr', condition_on_previous_text=False)[0]
     return difflib.SequenceMatcher(None, n(' '.join(x.text for x in s)), n(attendu)).ratio()
+def fluide(t):
+    """Texte envoyé à la voix : on retire les virgules qui isolent un petit groupe (« Bon, tu me le montres, ton truc, »), elles faisaient des pauses."""
+    def ph(p):
+        g = p.split(','); o = g[0]
+        for a, b in zip(g, g[1:]): o += ('' if min(len(re.findall(r'\w+', a)), len(re.findall(r'\w+', b))) < 4 else ',') + b
+        return o
+    return re.sub(r'\s+', ' ', ''.join(ph(p) for p in re.split(r'(?<=[.!?…])', t.replace('...', '…')))).strip()
+def pauses(y, seuil=.05):
+    """Plages silencieuses à l'intérieur de la réplique (début, fin en échantillons)."""
+    e = np.convolve(np.abs(y), np.ones(360) / 360, 'same'); bas = e < e.max() * seuil; r = []; d = None
+    for i in range(0, len(y), 60):
+        if bas[i] and d is None: d = i
+        if not bas[i] and d is not None:
+            if d > 0: r.append((d, i))
+            d = None
+    return [(a, b) for a, b in r if b - a > .1 * SR]
+def resserre(y):
+    """Coupe les silences : 60 ms en milieu de phrase, 150 ms entre deux phrases."""
+    o = []; p = 0; f = 240
+    for a, b in pauses(y):
+        garde = int((.15 if b - a > .3 * SR else .06) * SR); m = garde // 2
+        x = y[p:a + m].copy(); x[-f:] *= np.linspace(1, 0, f)
+        if o: x[:f] *= np.linspace(0, 1, f)
+        o.append(x); p = b - (garde - m)
+    x = y[p:].copy()
+    if o: x[:f] *= np.linspace(0, 1, f)
+    return np.concatenate(o + [x])
 def nettoie(y):
     a = np.abs(y); k = 480; e = np.convolve(a, np.ones(k) / k, 'same'); v = np.where(e > e.max() * .035)[0]
     return y if not len(v) else y[max(0, v[0] - 700):v[-1] + 1600]
@@ -55,11 +82,11 @@ def main(epf, d, version):
         if z not in P: P[z] = m.create_voice_clone_prompt(ref_audio=f'{ICI}/voix_ref/{z}.wav', ref_text=refs[z])
         nb = len(re.findall(r'\w+', parle)); best = None; bonnes = 0
         for essai in range(5):   # on garde la plus jouée de 2 prises correctes
-            torch.manual_seed(11 + i * 7 + essai); w, sr = m.generate_voice_clone(text=parle, language='French', voice_clone_prompt=P[z], temperature=1.0, max_new_tokens=int(12.5 * (2.5 + nb * .75)))
-            y = nettoie(np.asarray(w[0], float)); dur = len(y) / sr; att = .35 + nb * .33; ecart = abs(np.log(dur / att)); c = compris(y, parle) if ecart < .55 else 0; ok = c > .82; bonnes += ok; note = -relief(y) - 10 * c if ok else 100 + ecart - 20 * c
+            torch.manual_seed(11 + i * 7 + essai); w, sr = m.generate_voice_clone(text=fluide(parle), language='French', voice_clone_prompt=P[z], temperature=.85, max_new_tokens=int(12.5 * (2.5 + nb * .75)))
+            y = nettoie(np.asarray(w[0], float)); dur = len(y) / sr; att = .35 + nb * .33; ecart = abs(np.log(dur / att)); c = compris(y, parle) if ecart < .55 else 0; ok = c > .82; bonnes += ok; trous = sum(b - a for a, b in pauses(y)) / len(y); note = -.6 * relief(y) - 10 * c + 25 * trous if ok else 100 + ecart - 20 * c
             if best is None or note < best[0]: best = (note, y)
             if bonnes >= 2: break
-        y = accelere(best[1], VITESSE.get(q, 1.12)); y = y / (np.sqrt(np.mean(y ** 2)) + 1e-9) * (.135 if z.endswith('_crie') else .1); y = np.tanh(y * 1.1) / 1.1
+        y = accelere(resserre(best[1]), VITESSE.get(q, 1.12)); y = y / (np.sqrt(np.mean(y ** 2)) + 1e-9) * (.135 if z.endswith('_crie') else .1); y = np.tanh(y * 1.1) / 1.1
         sf.write(f'{d}/voix/{i}.wav', y, SR); print(f'{q:9} {len(y)/SR:4.1f}s  {t}   ({time.time()-t0:.0f} s)', flush=True)
 if __name__ == '__main__':
     if sys.argv[1] == 'telecharger': print(modele()); compris(np.zeros(24000), 'a')

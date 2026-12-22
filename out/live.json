@@ -1,0 +1,74 @@
+{
+ "id": "live",
+ "idee": "Raplapla lance un live en pleine nuit pour balancer tous les secrets de Kenzo parce qu il vient de commander un nouvel oreiller",
+ "lieu": "chambre",
+ "accroche": "Il BALANCE tout|en LIVE",
+ "repliques": [
+  {
+   "qui": "raplapla",
+   "texte": "Bienvenue à tous. Ce soir, on enterre Kenzo.",
+   "jeu": "menace",
+   "action": "live"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "Mais t'es malade ?! Coupe ça, gros [BIP] !",
+   "propre": "Mais t'es malade ?! Coupe ça tout de suite !",
+   "jeu": "choque",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Monsieur « mindset de winner » like les photos de son ex à trois heures du matin !",
+   "jeu": "fier",
+   "action": "rien"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "C'était mon pouce ! C'est mon pouce qui a glissé !",
+   "jeu": "choque",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Quatorze fois, ton pouce ?! Espèce de [BIP] !",
+   "propre": "Quatorze fois, ton pouce ?! Espèce de mythomane !",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "De toute façon t'es viré. T'es plat, tu pues, t'es fini.",
+   "jeu": "fier",
+   "action": "rien"
+  },
+  {
+   "qui": "nuqea",
+   "texte": "Salut. C'est moi, la mise à jour.",
+   "jeu": "fier",
+   "action": "carton"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Demain, je lis vos messages. À voix haute.",
+   "jeu": "menace",
+   "action": "dodo"
+  }
+ ],
+ "ellipse": "3 H PLUS TARD",
+ "fin": "Mémoire de forme.",
+ "fin2": "Il ne balance personne.",
+ "legende": "« C'est mon pouce qui a glissé » 💀 Tag celui dont l'oreiller sait trop de choses.",
+ "hashtags": [
+  "#humour",
+  "#trahison",
+  "#oreiller"
+ ],
+ "commentaires": [
+  "il va prendre cher",
+  "NON pas l'ex",
+  "le pouce il est cramé",
+  "14 fois mdrrr",
+  "le gars est fini"
+ ]
+}

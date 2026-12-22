@@ -1,5 +1,5 @@
 name: "4. Mission libre au développeur"
-run-name: "${{ inputs.action }} : ${{ inputs.nom }}"
+run-name: "${{ inputs.action == 'Lancer' && 'mission' || 'accepter' }}:${{ inputs.nom }}"
 on:
   workflow_dispatch:
     inputs:
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: |
-          [[ "$NOM" =~ ^[a-z][a-z0-9]{1,19}$ ]] && [ -n "$MISSION" ] || { echo "::error::Nom en minuscules et mission obligatoires"; exit 1; }
+          [[ "$NOM" =~ ^[a-z][a-z0-9]{1,23}$ ]] && [ -n "$MISSION" ] || { echo "::error::Nom en minuscules et mission obligatoires"; exit 1; }
           sudo apt-get -qq update && sudo apt-get -qq install -y fonts-noto-color-emoji >/dev/null
           pip install -q numpy scipy soundfile matplotlib opencv-python-headless playwright && python -m playwright install --with-deps chromium >/dev/null
           (cd studio && npm install --silent); npm i -g opencode-ai --silent; git config --global user.name dev; git config --global user.email dev@users.noreply.github.com
@@ -59,7 +59,7 @@ jobs:
     needs: [coder, filmer]
     if: always() && needs.coder.result == 'success'
     runs-on: ubuntu-latest
-    permissions: { contents: write }
+    permissions: { contents: write, pages: write }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -68,6 +68,11 @@ jobs:
           git checkout -q -b "mission-$NOM"; git apply --binary --index /tmp/a/code/mission.patch; mkdir -p out; cp /tmp/a/code/*.png /tmp/a/video/* out/ 2>/dev/null || true
           git config user.name studio-dev; git config user.email studio-bot@users.noreply.github.com
           git add -A; git commit -qm "Mission libre : $NOM"; git push -qf origin "mission-$NOM"
+          # la vidéo est aussi montrée dans l'appli ; le code, lui, reste sur la copie
+          if [ -f "/tmp/a/video/$NOM.mp4" ]; then
+            git checkout -q main; cp /tmp/a/video/* out/; python3 -c "import json,os;p='out/'+os.environ['NOM']+'.json';e=json.load(open(p));e['essai']=True;json.dump(e,open(p,'w'),ensure_ascii=False)"
+            sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null; python3 studio/index.py; git add out; git commit -qm "Vidéo d'essai $NOM"; git pull -q --rebase; git push -q; GH_TOKEN=${{ github.token }} gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null || true
+          fi
           echo "Résultat : https://github.com/$GITHUB_REPOSITORY/tree/mission-$NOM/out" >> $GITHUB_STEP_SUMMARY
   accepter:
     if: inputs.action == 'Accepter'
@@ -77,6 +82,6 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - run: |
-          [[ "$NOM" =~ ^[a-z][a-z0-9]{1,19}$ ]] || exit 1
+          [[ "$NOM" =~ ^[a-z][a-z0-9]{1,23}$ ]] || exit 1
           git config user.name studio-bot; git config user.email studio-bot@users.noreply.github.com
           git merge --no-edit "origin/mission-$NOM"; git push -q; echo "Mission « $NOM » ajoutée au studio." >> $GITHUB_STEP_SUMMARY

@@ -8,6 +8,7 @@
 - NUQEA : l'oreiller neuf. Voix suave, charmeur ridicule, une phrase maximum par vidéo.
 
 ## Le ton
+- Écris comme on parle, d'une traite : évite les virgules et les incises (« tu me le montres ton truc ou t'as peur ? » et pas « Bon, tu me le montres, ton truc, ou t'as peur ? »).
 - PROVOCANT, à la limite de l'interdit : ça s'embrouille, ça s'insulte, ça se menace, ça s'humilie. Personne n'est poli, personne ne s'excuse. Si une réplique pourrait passer à la télé à 18 h, elle est trop gentille.
 - Au moins trois répliques criées (jeu "colere" ou "choque"). La première réplique est une agression ou une accusation.
 - Les attaques visent les personnages entre eux (leurs mensonges, leur hygiène, leur téléphone, leurs échecs), jamais le spectateur ni un groupe de personnes.

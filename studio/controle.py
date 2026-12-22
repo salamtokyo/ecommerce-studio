@@ -6,11 +6,13 @@ JEUX = ['neutre', 'parano', 'menace', 'choque', 'colere', 'vexe', 'fier', 'emerv
 SANTE = r'orthop|douleur|mal (au|de|a la) (dos|cou|nuque|tete)|soign|soulag|\bgueri|therap|\bkine|medecin|medical|cervical|torticolis|arthrose|migraine|insomni|clinique'
 GROS = r'\b(putain|merde|connard|connasse|conne?s?|encul\w*|pute|batard\w*|nique\w*|ntm|fdp|tg|salope|bordel|couilles?|chier|chiant\w*|bite)\b'
 SENSIBLE = r'\b(cocaine|coke|heroine|cannabis|shit|beuh|weed|drogue|flingue|kalash|dieu|allah|jesus|wallah|juif|arabe|noir de|gros lard|sexe|sexy|nude|porno)\b'
+DUREES = {15: (4, 6, 20, 38), 30: (6, 10, 48, 84), 45: (9, 14, 92, 132), 60: (12, 19, 138, 185)}   # répliques min, max, mots min, max
 plat = lambda t: unicodedata.normalize('NFD', t.lower().replace('’', "'")).encode('ascii', 'ignore').decode()
 def verifie(ep):
     e = []; R = ep.get('repliques') or []
     if ep.get('lieu') not in LIEUX: e.append(f"lieu doit être parking ou chambre")
-    if not 5 <= len(R) <= 12: e.append(f'il faut 5 à 12 répliques (ici {len(R)})')
+    rn, rx, mn, mx = DUREES.get(ep.get('duree'), (5, 12, 35, 105)); ton = ep.get('ton', 'cash')
+    if not rn <= len(R) <= rx: e.append(f'il faut {rn} à {rx} répliques (ici {len(R)})')
     mots = 0; vu = set()
     for i, r in enumerate(R, 1):
         t = r.get('texte', ''); mots += len(re.findall(r'\w+', t)); a = r.get('action', 'rien')
@@ -27,8 +29,11 @@ def verifie(ep):
         if R[i].get('qui') == R[i-1].get('qui') == R[i-2].get('qui'): e.append(f'réplique {i+1} : le même personnage parle trois fois de suite, il faut un dialogue'); break
     if any(re.search(r'commentaire|abonnes|\*|:\s', plat(r.get('texte', ''))) for r in R): e.append('une réplique est une phrase dite à voix haute : pas de « commentaire 1 : », pas de titre ni de deux-points')
     if sum(r.get('jeu') in ('colere', 'choque') for r in R) < 2: e.append('trop gentil : il faut au moins deux répliques en jeu colere ou choque')
-    if sum('[BIP]' in r.get('texte', '') for r in R) > 4: e.append('quatre [BIP] maximum')
-    if not 35 <= mots <= 105: e.append(f'il faut 35 à 105 mots en tout (ici {mots})')
+    if sum('[BIP]' in r.get('texte', '') for r in R) > (6 if ep.get('duree') in (45, 60) else 4): e.append('trop de [BIP]')
+    if not mn <= mots <= mx: e.append(f'il faut {mn} à {mx} mots en tout (ici {mots})')
+    if ton == 'piquant' and any('[BIP]' in r.get('texte', '') for r in R): e.append('ton piquant : aucun [BIP]')
+    if ton == 'trash' and sum('[BIP]' in r.get('texte', '') for r in R) < (2 if ep.get('duree') == 15 else 3): e.append('ton sans filtre : il faut plus de [BIP]')
+    if ep.get('duree') == 15 and 'dodo' in vu: e.append('en 15 secondes, pas d\'action dodo')
     if ep.get('lieu') == 'parking' and 'carton' in vu: e.append('action carton : seulement dans la chambre')
     if ep.get('lieu') == 'chambre' and 'coffre' in vu: e.append('action coffre : seulement dans le parking')
     if not ({'coffre', 'carton'} & vu): e.append("l'oreiller neuf doit apparaître (action coffre au parking, carton dans la chambre)")

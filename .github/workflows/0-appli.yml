@@ -1,0 +1,90 @@
+name: "0. Lancer une vidéo (utilisé par l'appli)"
+run-name: "appli:${{ inputs.id }}"
+on:
+  workflow_dispatch:
+    inputs:
+      id: { description: "Identifiant (minuscules et chiffres)", required: true }
+      idee: { description: "L'idée", required: true }
+      reglages: { description: "Réglages en JSON (format, duree, lieu, vedette, ton, soustitres, version)", required: false, default: "{}" }
+permissions: { contents: read }
+env:
+  ID: ${{ inputs.id }}
+  IDEE: ${{ inputs.idee }}
+  REGLAGES: ${{ inputs.reglages }}
+  PLAYWRIGHT_BROWSERS_PATH: /home/runner/pw
+jobs:
+  script:
+    name: Script
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: |
+          [[ "$ID" =~ ^[a-z][a-z0-9]{1,23}$ ]] || { echo "::error::Identifiant invalide"; exit 1; }
+          [ ! -e "episodes/$ID.json" ] || { echo "::error::Identifiant déjà pris"; exit 1; }
+          npm i -g opencode-ai --silent
+      - name: Écrire le script
+        id: rapide
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+        run: |
+          set +e; python3 studio/ecrire.py "$IDEE" "$ID"; R=$?
+          [ $R = 3 ] && { echo "secours=oui" >> $GITHUB_OUTPUT; exit 0; }; exit $R
+      - name: Écrire avec l'IA de secours
+        if: steps.rapide.outputs.secours == 'oui'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p /tmp/ll && cd /tmp/ll
+          URL=$(gh api 'repos/ggml-org/llama.cpp/releases?per_page=30' --jq '.[].assets[]|.name+" "+.browser_download_url' | grep -E 'bin-ubuntu(-[0-9.]+)?(-cpu)?-x64[.]' | head -1 | cut -d' ' -f2)
+          curl -sfL --retry 3 -o ll.pkg "$URL"; tar xzf ll.pkg 2>/dev/null || unzip -q ll.pkg
+          for k in 1 2 3 4 5; do curl -sfL --retry 3 -o m.gguf https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/main/gemma-4-12b-it-qat-q4_0.gguf && break; sleep $((k*40)); done
+          export LLAMA=$(find /tmp/ll -name llama-server | head -1) MODELE_LLM=/tmp/ll/m.gguf; cd "$GITHUB_WORKSPACE"; python3 studio/ecrire.py "$IDEE" "$ID"
+      - uses: actions/upload-artifact@v4
+        with: { name: script, path: "episodes/${{ inputs.id }}.json" }
+  video:
+    name: Vidéo
+    needs: script
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: script, path: episodes }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: studio/requirements.txt }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: voix-qwen3-tts-1.7b-v2 , restore-keys: voix-qwen3-tts-1.7b }
+      - name: Préparer
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg sox fonts-noto-color-emoji >/dev/null
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu; pip install -q -r studio/requirements.txt
+          python -m playwright install --with-deps chromium >/dev/null; (cd studio && npm install --silent); HF_HUB_DISABLE_XET=1 python studio/voix.py telecharger
+          echo "V=$(python -c "import json,os;print('propre' if json.loads(os.environ['REGLAGES'] or '{}').get('version')=='propre' else 'bipee')")" >> $GITHUB_ENV
+      - name: Voix
+        run: bash studio/fabriquer.sh "$ID" $V voix
+      - name: Images
+        run: bash studio/fabriquer.sh "$ID" $V images
+      - name: Montage
+        run: bash studio/fabriquer.sh "$ID" $V montage
+      - uses: actions/upload-artifact@v4
+        with: { name: video, path: "out/${{ inputs.id }}*" }
+  rangement:
+    name: Rangement
+    needs: video
+    runs-on: ubuntu-latest
+    permissions: { contents: write, pages: write }
+    concurrency: { group: rangement, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: script, path: episodes }
+      - uses: actions/download-artifact@v4
+        with: { name: video, path: out }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          command -v ffprobe >/dev/null || (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null)
+          git config user.name studio-bot; git config user.email studio-bot@users.noreply.github.com
+          printf '%s' "$ID" > episodes/dernier.txt; python3 studio/index.py; git add episodes out; git commit -qm "Vidéo $ID (appli)"
+          for k in 1 2 3; do git push -q && break; git fetch -q; git rebase -X theirs origin/main; done
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null || true
