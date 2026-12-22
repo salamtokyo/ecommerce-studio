@@ -5,10 +5,11 @@ M=${MODELES:-"opencode/big-pickle opencode/deepseek-v4.1-flash-free opencode/glm
 juge() { for x in $N mousse hotel live; do timeout 240 python studio/apercu.py $x 2>&1 | tail -12 || true; done; }
 bon() { [ "$(grep -c '^OK ' <<<"$1")" = 4 ]; }
 sauve() { rm -rf /tmp/bon; mkdir /tmp/bon; git add -A -- . ':!work' ':!node_modules'; git diff --cached --binary HEAD -- . ':!.github' ':!out' > /tmp/bon/mission.patch; cp out/apercu-$N.png /tmp/bon/ 2>/dev/null; }
-vas() { timeout "$1" opencode run --auto -m "$m" ${3:+-c} "$2" 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tail -40; }
+vas() { timeout "$1" opencode run --auto -m "$m" ${3:+-c} "$2" </dev/null 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tail -40; }
 for m in $M; do
   echo "::group::$m"; T0=$(date +%s)
-  timeout 90 opencode run -m "$m" "Réponds seulement : PRET" 2>&1 | grep -qi "pr[eê]t" || { echo "- $m : ne répond pas" >> /tmp/bilan.md; echo "::endgroup::"; continue; }
+  P=$(timeout 120 opencode run --print-logs --log-level WARN -m "$m" "Réponds seulement : PRET" </dev/null 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tail -25)
+  grep -qi "^ *pr[eê]t" <<<"$P" || { echo "$P" | cut -c1-600; echo "- $m : ne répond pas" >> /tmp/bilan.md; echo "::endgroup::"; continue; }
   vas 2700 "Mission libre. Lis AGENTS.md puis MISSION.md, et réalise la mission de bout en bout, sans poser de question. L'épisode doit s'appeler episodes/$N.json (id \"$N\"). MISSION : $D"
   R=$(juge); echo "$R"
   for k in 1 2 3 4; do bon "$R" && break; echo "== correction $k"; vas 1200 "La vérification échoue. Corrige puis relance les aperçus jusqu'à « OK » pour $N, mousse, hotel et live. Résultat actuel : $R" suite; R=$(juge); echo "$R"; done
