@@ -61,6 +61,11 @@ if(lieu==='parking'){
  const pl=new T.PointLight('#ffb765',14,7,1.4);pl.position.set(1.2,1.0,-1.6);s.add(pl);spot('#9fb0ff',60,-3,3.6,3,0,.6,-.6,.8,true);spot('#ff7eb0',26,3.4,2.4,2.6,0,1,0,.7);
  const halo=new T.PointLight('#ffe08a',0,3,1.5);halo.position.set(.85,.9,.3);s.add(halo);upd=(t,q)=>{halo.intensity=7*(q.ouvert||0)};
 }
-window.R=(t,c,q,ov)=>{cam.position.set(c[0],c[1],c[2]);cam.lookAt(c[3],c[4],c[5]);upd(t,q);r.render(s,cam);document.getElementById('ov').innerHTML=ov};
-document.fonts.load('900 40px Pop').then(()=>Promise.all([document.fonts.load('800 40px Pop'),document.fonts.load('700 40px Pop')])).then(()=>window.READY=true);
+const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const g2=cv.getContext('2d');let css='';
+const b64=async f=>{const b=new Uint8Array(await(await fetch(f)).arrayBuffer());let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s)};
+window.R=async(t,c,q,ov)=>{cam.position.set(c[0],c[1],c[2]);cam.lookAt(c[3],c[4],c[5]);upd(t,q);r.render(s,cam);
+ // décor + personnages fusionnés dans une seule image (la capture d'écran laissait des fantômes sur GitHub)
+ const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ov.replace('>','><style>'+css+'</style>'));await im.decode();
+ g2.drawImage(r.domElement,0,0,1080,1920);g2.drawImage(im,0,0);return cv.toDataURL('image/jpeg',.94)};
+document.fonts.load('900 40px Pop').then(()=>Promise.all([document.fonts.load('800 40px Pop'),document.fonts.load('700 40px Pop')])).then(async()=>{for(const w of[700,800,900])css+=`@font-face{font-family:Pop;font-weight:${w};src:url(data:font/woff2;base64,${await b64('fonts/p'+w+'.woff2')})}`;window.READY=true});
 </script></body></html>

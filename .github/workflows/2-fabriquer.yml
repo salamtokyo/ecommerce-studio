@@ -31,7 +31,7 @@ jobs:
         with: { path: ~/.cache/huggingface, key: voix-qwen3-tts-1.7b-v1 }
       - name: Installer le studio
         run: |
-          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg sox >/dev/null
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg sox fonts-noto-color-emoji >/dev/null
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install -q -r studio/requirements.txt
           python -m playwright install --with-deps chromium >/dev/null

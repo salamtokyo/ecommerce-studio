@@ -1,6 +1,6 @@
 """Images de la vidéo : décor 3D (Three.js) + personnages 2D articulés + sous-titres, image par image.
 Usage : python rendu.py episodes/x.json work/x [début fin]"""
-import sys, os, json, math, asyncio, http.server, threading, functools, random
+import base64, sys, os, json, math, asyncio, http.server, threading, functools, random
 import numpy as np
 from persos import *
 from rigx import place, held
@@ -178,7 +178,7 @@ async def rendre(ep, tl, out, images):
         g = await b.new_page(viewport=dict(width=W, height=H)); g.on('pageerror', lambda e: print('ERREUR PAGE', e))
         await g.goto(f'http://127.0.0.1:{srv.server_port}/scene.html?lieu={ep["lieu"]}'); await g.wait_for_function('window.READY===true', timeout=120000)
         for i in images:
-            c, q, o = F.image(i / FPS); await g.evaluate('([t,c,q,o])=>window.R(t,c,q,o)', [i / FPS, c, q, o]); await g.screenshot(path=f'{out}/f{i:05d}.jpg', type='jpeg', quality=93)
+            c, q, o = F.image(i / FPS); u = await g.evaluate('([t,c,q,o])=>window.R(t,c,q,o)', [i / FPS, c, q, o]); open(f'{out}/f{i:05d}.jpg', 'wb').write(base64.b64decode(u.split(',', 1)[1]))
         await b.close()
 if __name__ == '__main__':
     ep = json.load(open(sys.argv[1])); d = sys.argv[2]; tl = json.load(open(f'{d}/chrono.json')); n = int(round(tl['duree'] * FPS))
