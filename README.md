@@ -2,7 +2,11 @@
 
 Des sketchs verticaux avec Kenzo, Raplapla, le Plug et le policier. Tout tourne sur GitHub, gratuitement, sans Claude et sans carte bancaire.
 
-## Les 2 boutons (onglet **Actions**)
+## L'appli (le plus simple)
+https://salamtokyo.com/ecommerce-studio/ : une idée, quelques réglages (format, durée, décor, ton, vedette, sous-titres), « Lancer la vidéo ». Compte 25 à 35 minutes pour 30 secondes.
+Au premier lancement, elle demande une clé GitHub limitée à ce dépôt (Actions : lecture et écriture). La clé reste dans le téléphone : ne l'envoie à personne.
+
+## Les boutons GitHub, sans l'appli (onglet **Actions**)
 1. **1. Écrire un sketch** → Run workflow → tape ton idée en une phrase. Le script s'affiche dans le résumé du run et se range dans `episodes/`.
 2. **2. Fabriquer la vidéo** → Run workflow. Nom vide = le dernier sketch écrit. La vidéo arrive dans `out/`, avec les légendes pour TikTok, Reels, Shorts et Facebook.
 

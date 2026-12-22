@@ -83,7 +83,6 @@ jobs:
         with: { name: video, path: out }
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          command -v ffprobe >/dev/null || (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null)
           git config user.name studio-bot; git config user.email studio-bot@users.noreply.github.com
           printf '%s' "$ID" > episodes/dernier.txt; python3 studio/index.py; git add episodes out; git commit -qm "Vidéo $ID (appli)"
           for k in 1 2 3; do git push -q && break; git fetch -q; git rebase -X theirs origin/main; done

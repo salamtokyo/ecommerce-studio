@@ -71,7 +71,7 @@ jobs:
           # la vidéo est aussi montrée dans l'appli ; le code, lui, reste sur la copie
           if [ -f "/tmp/a/video/$NOM.mp4" ]; then
             git checkout -q main; cp /tmp/a/video/* out/; python3 -c "import json,os;p='out/'+os.environ['NOM']+'.json';e=json.load(open(p));e['essai']=True;json.dump(e,open(p,'w'),ensure_ascii=False)"
-            sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null; python3 studio/index.py; git add out; git commit -qm "Vidéo d'essai $NOM"; git pull -q --rebase; git push -q; GH_TOKEN=${{ github.token }} gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null || true
+            python3 studio/index.py; git add out; git commit -qm "Vidéo d'essai $NOM"; git pull -q --rebase; git push -q; GH_TOKEN=${{ github.token }} gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null || true
           fi
           echo "Résultat : https://github.com/$GITHUB_REPOSITORY/tree/mission-$NOM/out" >> $GITHUB_STEP_SUMMARY
   accepter:
