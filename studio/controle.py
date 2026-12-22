@@ -2,7 +2,7 @@
 import json, re, sys, unicodedata
 QUI = ['kenzo', 'plug', 'raplapla', 'policier', 'nuqea']; ACTIONS = ['rien', 'coffre', 'carton', 'sirene', 'live', 'dodo']; LIEUX = ['parking', 'chambre']
 JEUX = ['neutre', 'parano', 'menace', 'choque', 'colere', 'vexe', 'fier', 'emerveille', 'happy', 'worried', 'laugh', 'skeptic']
-SANTE = r'orthop|douleur|mal (au|de|a la) (dos|cou|nuque|tete)|soign|soulag|gueri|therap|\bkine|medecin|medical|cervical|torticolis|arthrose|migraine|insomni|clinique'
+SANTE = r'orthop|douleur|mal (au|de|a la) (dos|cou|nuque|tete)|soign|soulag|\bgueri|therap|\bkine|medecin|medical|cervical|torticolis|arthrose|migraine|insomni|clinique'
 GROS = r'\b(putain|merde|connard|connasse|conne?s?|encul\w*|pute|batard\w*|nique\w*|ntm|fdp|tg|salope|bordel|couilles?|chier|chiant\w*|bite)\b'
 SENSIBLE = r'\b(cocaine|coke|heroine|cannabis|shit|beuh|weed|drogue|flingue|kalash|dieu|allah|jesus|wallah|juif|arabe|noir de|gros lard|sexe|sexy|nude|porno)\b'
 plat = lambda t: unicodedata.normalize('NFD', t.lower().replace('’', "'")).encode('ascii', 'ignore').decode()
@@ -25,6 +25,8 @@ def verifie(ep):
     for i in range(2, len(R)):
         if R[i].get('qui') == R[i-1].get('qui') == R[i-2].get('qui'): e.append(f'réplique {i+1} : le même personnage parle trois fois de suite, il faut un dialogue'); break
     if any(re.search(r'commentaire|abonnes|\*|:\s', plat(r.get('texte', ''))) for r in R): e.append('une réplique est une phrase dite à voix haute : pas de « commentaire 1 : », pas de titre ni de deux-points')
+    if sum(r.get('jeu') in ('colere', 'choque') for r in R) < 2: e.append('trop gentil : il faut au moins deux répliques en jeu colere ou choque')
+    if sum('[BIP]' in r.get('texte', '') for r in R) > 4: e.append('quatre [BIP] maximum')
     if not 35 <= mots <= 105: e.append(f'il faut 35 à 105 mots en tout (ici {mots})')
     if ep.get('lieu') == 'parking' and 'carton' in vu: e.append('action carton : seulement dans la chambre')
     if ep.get('lieu') == 'chambre' and 'coffre' in vu: e.append('action coffre : seulement dans le parking')

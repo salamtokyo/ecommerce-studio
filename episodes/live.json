@@ -2,79 +2,73 @@
  "id": "live",
  "idee": "Raplapla lance un live en pleine nuit pour balancer tous les secrets de Kenzo parce qu il vient de commander un nouvel oreiller",
  "lieu": "chambre",
- "accroche": "Le LIVE|DE LA TRAHISON",
+ "accroche": "Il BALANCE tout|en LIVE",
  "repliques": [
   {
    "qui": "raplapla",
-   "texte": "Salut les gars, c'est le live du pire humain de la terre.",
-   "jeu": "fier",
+   "texte": "Bienvenue à tous. Ce soir, on enterre Kenzo.",
+   "jeu": "menace",
    "action": "live"
   },
   {
    "qui": "kenzo",
-   "texte": "Raplapla ? Éteins cette caméra !",
-   "jeu": "parano",
+   "texte": "Mais t'es malade ?! Coupe ça, gros [BIP] !",
+   "propre": "Mais t'es malade ?! Coupe ça tout de suite !",
+   "jeu": "choque",
    "action": "rien"
   },
   {
    "qui": "raplapla",
-   "texte": "Trop tard. Il veut m'envoyer à la déchetterie pour son Nuqéa.",
+   "texte": "Monsieur « mindset de winner » like les photos de son ex à trois heures du matin !",
+   "jeu": "fier",
+   "action": "rien"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "C'était mon pouce ! C'est mon pouce qui a glissé !",
+   "jeu": "choque",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Quatorze fois, ton pouce ?! Espèce de [BIP] !",
+   "propre": "Quatorze fois, ton pouce ?! Espèce de mythomane !",
    "jeu": "colere",
    "action": "rien"
   },
   {
    "qui": "kenzo",
-   "texte": "C'est juste parce que tu pues la poussière !",
-   "jeu": "colere",
-   "action": "rien"
-  },
-  {
-   "qui": "raplapla",
-   "texte": "Je sais que tu as liké la photo de ton ex à 3h.",
-   "jeu": "menace",
-   "action": "rien"
-  },
-  {
-   "qui": "kenzo",
-   "texte": "C'est un réflexe, gros [BIP] !",
-   "propre": "C'est un réflexe, moi !",
-   "jeu": "parano",
-   "action": "rien"
-  },
-  {
-   "qui": "raplapla",
-   "texte": "Et je sais que tu caches des chips sous ton lit !",
-   "jeu": "menace",
+   "texte": "De toute façon t'es viré. T'es plat, tu pues, t'es fini.",
+   "jeu": "fier",
    "action": "rien"
   },
   {
    "qui": "nuqea",
-   "texte": "Calmez-vous... je suis là pour le confort.",
+   "texte": "Salut. C'est moi, la mise à jour.",
    "jeu": "fier",
    "action": "carton"
   },
   {
    "qui": "raplapla",
-   "texte": "Il a une tête de [BIP] !",
-   "propre": "Il a une tête de nul !",
-   "jeu": "colere",
+   "texte": "Demain, je lis vos messages. À voix haute.",
+   "jeu": "menace",
    "action": "dodo"
   }
  ],
  "ellipse": "3 H PLUS TARD",
  "fin": "Mémoire de forme.",
- "fin2": "Raplapla est en PLS.",
- "legende": "Il a balancé tous tes dossiers en live 💀 Tag ton oreiller qui connaît trop de secrets.",
+ "fin2": "Il ne balance personne.",
+ "legende": "« C'est mon pouce qui a glissé » 💀 Tag celui dont l'oreiller sait trop de choses.",
  "hashtags": [
   "#humour",
   "#trahison",
   "#oreiller"
  ],
  "commentaires": [
-  "MDR IL A DIT TOUT",
-  "Kenzo est mort",
-  "L'oreiller est un snitch",
-  "Je veux le même",
-  "Raplapla est une légende"
+  "14 fois mdrrr",
+  "le pouce il est cramé",
+  "NON pas l'ex",
+  "le gars est fini",
+  "je dors sur le ventre maintenant"
  ]
 }

@@ -1,16 +1,74 @@
 {
- "id": "mousse", "lieu": "parking", "accroche": "Il vend un truc|TROP moelleux",
+ "id": "mousse",
+ "lieu": "parking",
+ "accroche": "Il vend un truc|TROP moelleux",
  "repliques": [
-  {"qui": "kenzo", "texte": "T'as le truc ?", "jeu": "parano", "action": "rien"},
-  {"qui": "plug", "texte": "Parle moins fort, fils de [BIP] !", "propre": "Parle moins fort ! T'es malade ou quoi ?", "jeu": "menace", "action": "rien"},
-  {"qui": "plug", "texte": "Mémoire de forme. De la pure.", "jeu": "fier", "action": "coffre"},
-  {"qui": "kenzo", "texte": "Oh le [BIP] !", "propre": "Oh la la la la !", "jeu": "emerveille", "action": "rien"},
-  {"qui": "plug", "texte": "Le dernier qui l'a testé, il a raté son propre mariage.", "jeu": "menace", "action": "rien"},
-  {"qui": "policier", "texte": "Police ! C'est quoi, ça ?!", "jeu": "colere", "action": "sirene"},
-  {"qui": "plug", "texte": "C'est... un oreiller, chef.", "jeu": "worried", "action": "rien"},
-  {"qui": "policier", "texte": "Reculez. Je vais devoir tester.", "jeu": "skeptic", "action": "rien"},
-  {"qui": "raplapla", "texte": "Et moi, je pue, c'est ça ?!", "jeu": "colere", "action": "dodo"}
+  {
+   "qui": "kenzo",
+   "texte": "Bon, tu me le montres, ton truc, ou t'as peur ?",
+   "jeu": "fier",
+   "action": "rien"
+  },
+  {
+   "qui": "plug",
+   "texte": "Baisse d'un ton, fils de [BIP] !",
+   "propre": "Baisse d'un ton, toi ! Tu veux qu'on se fasse griller ?!",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "plug",
+   "texte": "Mémoire de forme. De la pure. Avec ça, tu réponds même plus à ta mère.",
+   "jeu": "menace",
+   "action": "coffre"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "Oh le gros [BIP] !",
+   "propre": "Mais c'est quoi cette dinguerie ?!",
+   "jeu": "choque",
+   "action": "rien"
+  },
+  {
+   "qui": "plug",
+   "texte": "Le dernier qui l'a testé a raté son mariage. Il m'a dit merci.",
+   "jeu": "menace",
+   "action": "rien"
+  },
+  {
+   "qui": "policier",
+   "texte": "Police ! Bougez plus, bande de [BIP] !",
+   "propre": "Police ! Plus personne ne bouge !",
+   "jeu": "colere",
+   "action": "sirene"
+  },
+  {
+   "qui": "plug",
+   "texte": "C'est un oreiller, chef...",
+   "jeu": "worried",
+   "action": "rien"
+  },
+  {
+   "qui": "policier",
+   "texte": "Tu te fous de moi ?! Pousse-toi, je vais tester.",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Et moi, je pue, c'est ça ?! Bande de [BIP] !",
+   "propre": "Et moi, je pue, c'est ça ?! Bande de traîtres !",
+   "jeu": "colere",
+   "action": "dodo"
+  }
  ],
- "ellipse": "3 H PLUS TARD", "fin": "Mémoire de forme.", "fin2": "Casier vierge.",
- "legende": "Il a dit « juste deux minutes » 💀 Tag celui qui finirait dans le coffre.", "hashtags": ["#humour", "#sommeil", "#oreiller"]
+ "ellipse": "3 H PLUS TARD",
+ "fin": "Mémoire de forme.",
+ "fin2": "Casier vierge.",
+ "legende": "Il a dit « juste deux minutes » 💀 Tag celui qui finirait dans le coffre.",
+ "hashtags": [
+  "#humour",
+  "#sommeil",
+  "#oreiller"
+ ]
 }

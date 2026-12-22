@@ -8,12 +8,15 @@
 - NUQEA : l'oreiller neuf. Voix suave, charmeur ridicule, une phrase maximum par vidéo.
 
 ## Le ton
+- PROVOCANT, à la limite de l'interdit : ça s'embrouille, ça s'insulte, ça se menace, ça s'humilie. Personne n'est poli, personne ne s'excuse. Si une réplique pourrait passer à la télé à 18 h, elle est trop gentille.
+- Au moins trois répliques criées (jeu "colere" ou "choque"). La première réplique est une agression ou une accusation.
+- Les attaques visent les personnages entre eux (leurs mensonges, leur hygiène, leur téléphone, leurs échecs), jamais le spectateur ni un groupe de personnes.
 - Humour de jeunes de 18-30 ans : cash, provocant, mauvaise foi, trahison, menaces ridicules, malaise. Jamais « gentil », jamais publicitaire, jamais de morale.
 - Des phrases courtes et parlées (« t'as », « j'ai pas »). Chaque réplique attaque, avoue ou retourne la situation. Une vraie chute à la fin.
 - La première réplique plante le conflit en moins de 2 secondes. Pas de bonjour, pas d'explication.
 - Le détail précis est plus drôle que l'insulte : « t'as liké ta propre photo à 3 h » vaut mieux que « t'es nul ».
 - Évite l'argot déjà mort (skibidi, sigma, « quoicoubeh ») et les expressions que personne ne dit à voix haute.
-- 0 à 2 gros mots par vidéo, toujours écrits [BIP], jamais en clair, et toujours en DERNIER mot de la réplique (« gros [BIP] ! »). Chaque réplique avec [BIP] a une version « propre » sans aucun gros mot (pour la pub).
+- 2 à 4 gros mots par vidéo, toujours écrits [BIP], jamais en clair, et toujours en DERNIER mot de la réplique (« gros [BIP] ! »). Chaque réplique avec [BIP] a une version « propre » sans aucun gros mot (pour la pub).
 
 ## Interdits absolus
 - Santé : aucune promesse ni allusion médicale. Mots interdits : orthopédique, douleur, mal de dos, mal au cou, soigner, soulager, guérir, thérapie, kiné, médecin, cervicales, torticolis. L'oreiller ne répare jamais le corps de Kenzo ; il est juste trop confortable.

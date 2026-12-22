@@ -2,7 +2,7 @@
 Usage : python voix.py episodes/x.json work/x bipee|propre"""
 import sys, os, json, re, time, numpy as np, soundfile as sf
 ICI = os.path.dirname(os.path.abspath(__file__)); SR = 24000
-VITESSE = {'kenzo': 1.04, 'plug': 1.06, 'raplapla': 1.1, 'policier': 1.1, 'nuqea': 1.0}
+VITESSE = {'kenzo': 1.12, 'plug': 1.14, 'raplapla': 1.14, 'policier': 1.14, 'nuqea': 1.05}
 MODELE = os.environ.get('TTS_MODELE', 'Qwen/Qwen3-TTS-12Hz-1.7B-Base')
 def modele():
     if os.path.isdir(MODELE): return MODELE
@@ -12,6 +12,17 @@ def modele():
         except Exception as e: print('modèle de voix : nouvel essai', type(e).__name__, flush=True); time.sleep(0 if k == 0 else 45 * k)
     raise SystemExit('Impossible de télécharger le modèle de voix. Relance le bouton 2 dans une heure.')
 def texte(r, version): return (r.get('propre') or r['texte'].replace('[BIP]', '')) if version == 'propre' else r['texte']
+CRIE = ('colere', 'choque')      # ces humeurs utilisent la voix qui explose (voix_ref/<perso>_crie.wav)
+def voix_de(r): q = r['qui']; return q + '_crie' if r.get('jeu') in CRIE and os.path.exists(f'{ICI}/voix_ref/{q}_crie.wav') else q
+def relief(y):
+    """Mesure le jeu : variations de hauteur (demi-tons) + variations de volume. Plus c'est haut, moins c'est plat."""
+    h = []; v = []
+    for a in range(0, len(y) - 1200, 600):
+        s = y[a:a + 1200]; e = np.sqrt(np.mean(s ** 2))
+        if e < .012: continue
+        v.append(20 * np.log10(e)); c = np.correlate(s, s, 'full')[1199:]; k = 50 + np.argmax(c[50:380])
+        if c[k] > .45 * c[0]: h.append(12 * np.log2(SR / k))
+    return (np.std(h) if len(h) > 3 else 0) + .35 * (np.std(v) if len(v) > 3 else 0)
 def nettoie(y):
     a = np.abs(y); k = 480; e = np.convolve(a, np.ones(k) / k, 'same'); v = np.where(e > e.max() * .035)[0]
     return y if not len(v) else y[max(0, v[0] - 700):v[-1] + 1600]
@@ -27,14 +38,15 @@ def main(epf, d, version):
         t = texte(r, version).strip(); q = r['qui']
         parle = re.sub(r'\s*\[BIP\]\s*([!?.…]*)', r'\1', t).strip()
         if not re.search(r'\w', parle): sf.write(f'{d}/voix/{i}.wav', np.zeros(int(.05 * SR)), SR); continue
-        if q not in P: P[q] = m.create_voice_clone_prompt(ref_audio=f'{ICI}/voix_ref/{q}.wav', ref_text=refs[q])
-        nb = len(re.findall(r'\w+', parle)); best = None
-        for essai in range(4):   # une prise ratée (trop longue, trop courte) est refaite
-            torch.manual_seed(11 + i * 7 + essai); w, sr = m.generate_voice_clone(text=parle, language='French', voice_clone_prompt=P[q], max_new_tokens=int(12.5 * (2.5 + nb * .75)))
-            y = nettoie(np.asarray(w[0], float)); dur = len(y) / sr; att = .35 + nb * .33; note = abs(np.log(dur / att))
+        z = voix_de(r)
+        if z not in P: P[z] = m.create_voice_clone_prompt(ref_audio=f'{ICI}/voix_ref/{z}.wav', ref_text=refs[z])
+        nb = len(re.findall(r'\w+', parle)); best = None; bonnes = 0
+        for essai in range(5):   # on garde la plus jouée de 2 prises correctes
+            torch.manual_seed(11 + i * 7 + essai); w, sr = m.generate_voice_clone(text=parle, language='French', voice_clone_prompt=P[z], temperature=1.0, max_new_tokens=int(12.5 * (2.5 + nb * .75)))
+            y = nettoie(np.asarray(w[0], float)); dur = len(y) / sr; att = .35 + nb * .33; ecart = abs(np.log(dur / att)); ok = ecart < .55; bonnes += ok; note = -relief(y) if ok else 100 + ecart
             if best is None or note < best[0]: best = (note, y)
-            if note < .55: break
-        y = accelere(best[1], VITESSE[q]); y = y / (np.sqrt(np.mean(y ** 2)) + 1e-9) * .1; y = np.tanh(y * 1.1) / 1.1
+            if bonnes >= 2: break
+        y = accelere(best[1], VITESSE[q]); y = y / (np.sqrt(np.mean(y ** 2)) + 1e-9) * (.135 if z.endswith('_crie') else .1); y = np.tanh(y * 1.1) / 1.1
         sf.write(f'{d}/voix/{i}.wav', y, SR); print(f'{q:9} {len(y)/SR:4.1f}s  {t}   ({time.time()-t0:.0f} s)', flush=True)
 if __name__ == '__main__':
     if sys.argv[1] == 'telecharger': print(modele())
