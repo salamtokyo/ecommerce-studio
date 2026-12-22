@@ -23,6 +23,18 @@ def relief(y):
         v.append(20 * np.log10(e)); c = np.correlate(s, s, 'full')[1199:]; k = 50 + np.argmax(c[50:380])
         if c[k] > .45 * c[0]: h.append(12 * np.log2(SR / k))
     return (np.std(h) if len(h) > 3 else 0) + .35 * (np.std(v) if len(v) > 3 else 0)
+_W = None
+def compris(y, attendu):
+    """Réécoute la prise : part du texte réellement compris (0 à 1)."""
+    global _W
+    import difflib; from scipy.signal import resample_poly
+    if _W is None:
+        from faster_whisper import WhisperModel
+        try: _W = WhisperModel('small', device='cpu', compute_type='int8')
+        except Exception as e: print('réécoute indisponible', type(e).__name__); _W = False
+    if _W is False: return 1.
+    n = lambda t: re.sub(r'\W+', '', t.lower()); s = _W.transcribe(np.concatenate([np.zeros(4000), resample_poly(y, 2, 3), np.zeros(4000)]).astype('float32'), language='fr', condition_on_previous_text=False)[0]
+    return difflib.SequenceMatcher(None, n(' '.join(x.text for x in s)), n(attendu)).ratio()
 def nettoie(y):
     a = np.abs(y); k = 480; e = np.convolve(a, np.ones(k) / k, 'same'); v = np.where(e > e.max() * .035)[0]
     return y if not len(v) else y[max(0, v[0] - 700):v[-1] + 1600]
@@ -43,11 +55,11 @@ def main(epf, d, version):
         nb = len(re.findall(r'\w+', parle)); best = None; bonnes = 0
         for essai in range(5):   # on garde la plus jouée de 2 prises correctes
             torch.manual_seed(11 + i * 7 + essai); w, sr = m.generate_voice_clone(text=parle, language='French', voice_clone_prompt=P[z], temperature=1.0, max_new_tokens=int(12.5 * (2.5 + nb * .75)))
-            y = nettoie(np.asarray(w[0], float)); dur = len(y) / sr; att = .35 + nb * .33; ecart = abs(np.log(dur / att)); ok = ecart < .55; bonnes += ok; note = -relief(y) if ok else 100 + ecart
+            y = nettoie(np.asarray(w[0], float)); dur = len(y) / sr; att = .35 + nb * .33; ecart = abs(np.log(dur / att)); c = compris(y, parle) if ecart < .55 else 0; ok = c > .82; bonnes += ok; note = -relief(y) - 10 * c if ok else 100 + ecart - 20 * c
             if best is None or note < best[0]: best = (note, y)
             if bonnes >= 2: break
         y = accelere(best[1], VITESSE[q]); y = y / (np.sqrt(np.mean(y ** 2)) + 1e-9) * (.135 if z.endswith('_crie') else .1); y = np.tanh(y * 1.1) / 1.1
         sf.write(f'{d}/voix/{i}.wav', y, SR); print(f'{q:9} {len(y)/SR:4.1f}s  {t}   ({time.time()-t0:.0f} s)', flush=True)
 if __name__ == '__main__':
-    if sys.argv[1] == 'telecharger': print(modele())
+    if sys.argv[1] == 'telecharger': print(modele()); compris(np.zeros(24000), 'a')
     else: main(*sys.argv[1:4])

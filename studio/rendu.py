@@ -126,16 +126,17 @@ class Film:
     def live(s, t):
         d0 = max(s.t_live, s.tl.get('titre_fin', 2.4)); a = seg(t, d0, d0 + .3); o = f'<g opacity="{a:.2f}"><rect x="60" y="250" width="170" height="66" rx="12" fill="#F0324B"/><text x="145" y="298" text-anchor="middle" font-family="Pop" font-weight="900" font-size="40" fill="#fff">LIVE</text><rect x="244" y="250" width="200" height="66" rx="12" fill="#000" opacity=".5"/><text x="344" y="297" text-anchor="middle" font-family="Pop" font-weight="700" font-size="36" fill="#fff">{int(12+ (t-s.t_live)**2*260)} vus</text>'
         com = s.ep.get('commentaires') or ['mdrrr', 'il est cramé', 'NON 😭', 'balance tout', 'la bave jpp']
-        p = min(len(com) - 1, max(0, (t - s.t_live - .5) / 1.6))     # 3 commentaires visibles, sous les sous-titres
+        pas = max(1.2, (min(s.t_dodo, s.tl['carte']) - s.t_live - 1) / len(com))   # répartis sur tout le direct
+        p = min(len(com) - 1, max(0, (t - s.t_live - .5) / pas))     # 3 commentaires visibles, sous les sous-titres
         for i, x in enumerate(com):
-            d = t - s.t_live - .5 - i * 1.6
+            d = t - s.t_live - .5 - i * pas
             if d > 0 and p - i < 2.9: o += f'<text x="60" y="{1650 - max(0, p - i) * 56:.0f}" font-family="Pop" font-weight="700" font-size="38" fill="#fff" stroke="#000" stroke-width="6" paint-order="stroke" opacity="{min(1, d*5, max(0, (2.9-(p-i))*3)):.2f}">{x.replace('&','et').replace('<','')}</text>'
         for j in range(8):
             u = (t * .5 + j * .137) % 1; o += f'<text x="{930+40*math.sin(u*9+j):.0f}" y="{1650-650*u:.0f}" font-size="{50+20*(j%3)}" fill="#ff4b6e" opacity="{(1-u):.2f}">♥</text>'
         return o + '</g>'
     def carte(s, t):
         u = t - s.tl['carte']; k = back(u, 0, .35); f = s.ep.get('fin', 'Mémoire de forme.'); p = s.ep.get('fin2', 'Casier vierge.')
-        return (f'<rect width="1080" height="1920" fill="#1B1F3D"/>{s.rayons(540, 800, 1500, .5, t)}<g transform="translate(540 800) rotate({3*math.sin(t*2):.1f}) scale({2.5*k:.3f})">{oreiller("nuqea", None)}</g>'
+        return (f'<rect width="1080" height="1920" fill="#1B1F3D"/>{s.rayons(540, 800, 1500, .5, t).split('<circle')[0]}<g transform="translate(540 800) rotate({3*math.sin(t*2):.1f}) scale({2.5*k:.3f})">{oreiller("nuqea", None)}</g>'
                 f'<text x="540" y="1130" text-anchor="middle" font-family="Pop" font-weight="900" font-size="150" fill="#fff" opacity="{seg(u,.15,.35):.2f}">Nuqéa</text><text x="540" y="1230" text-anchor="middle" font-family="Pop" font-weight="800" font-size="62" fill="#FFD24A" opacity="{seg(u,.35,.55):.2f}">{f}</text><text x="540" y="1312" text-anchor="middle" font-family="Pop" font-weight="800" font-size="62" fill="#FFD24A" opacity="{seg(u,.9,1.05):.2f}">{p}</text>')
     def image(s, t):
         c = s.cam(t); k = s.ligne(t); l = s.L[k]; q = dict(ouvert=0 if t < s.t_ouv else back(t, s.t_ouv + .15, s.t_ouv + .8), police=0 if t < s.t_pol else (1 if t < s.t_dodo else 0), flick=t < s.t_ouv)
@@ -175,7 +176,7 @@ async def rendre(ep, tl, out, images):
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=ICI)); threading.Thread(target=srv.serve_forever, daemon=True).start()
     os.makedirs(out, exist_ok=True); F = Film(ep, tl)
     async with async_playwright() as p:
-        b = await p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+        b = await p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-accelerated-2d-canvas', '--disable-gpu-rasterization'])
         g = await b.new_page(viewport=dict(width=W, height=H)); g.on('pageerror', lambda e: print('ERREUR PAGE', e))
         await g.goto(f'http://127.0.0.1:{srv.server_port}/scene.html?lieu={ep["lieu"]}'); await g.wait_for_function('window.READY===true', timeout=120000)
         for i in images:
