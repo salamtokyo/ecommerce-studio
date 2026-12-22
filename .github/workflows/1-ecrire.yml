@@ -23,9 +23,12 @@ jobs:
         if: env.GEMINI_API_KEY == ''
         run: |
           mkdir -p /tmp/ll && cd /tmp/ll
-          gh release download --repo ggml-org/llama.cpp --pattern '*bin-ubuntu-x64.*' && (tar xzf *.tar.gz 2>/dev/null || unzip -q *.zip)
+          # la toute dernière version n'a parfois pas encore ses fichiers : on prend la plus récente qui les a
+          gh api 'repos/ggml-org/llama.cpp/releases?per_page=30' --jq '.[].assets[]|select(.name|test("ubuntu.*x64"))|.name+" "+.browser_download_url' > liste.txt; head -8 liste.txt
+          URL=$(grep -E 'bin-ubuntu(-[0-9.]+)?(-cpu)?-x64[.]' liste.txt | head -1 | cut -d' ' -f2); [ -n "$URL" ] || { echo "::error::llama.cpp introuvable"; exit 1; }
+          curl -sfL --retry 3 -o ll.pkg "$URL"; tar xzf ll.pkg 2>/dev/null || unzip -q ll.pkg
           for k in 1 2 3 4 5; do curl -sfL --retry 3 -o m.gguf https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/main/gemma-4-12b-it-qat-q4_0.gguf && break; echo "nouvel essai"; sleep $((k*40)); done
-          ls -la m.gguf; echo "LLAMA=$(find /tmp/ll -name llama-server -type f | head -1)" >> $GITHUB_ENV; echo "MODELE_LLM=/tmp/ll/m.gguf" >> $GITHUB_ENV
+          ls -la m.gguf; echo "LLAMA=$(find /tmp/ll -name llama-server | head -1)" >> $GITHUB_ENV; echo "MODELE_LLM=/tmp/ll/m.gguf" >> $GITHUB_ENV
       - name: Écrire et contrôler le scénario
         id: e
         run: python studio/ecrire.py "$IDEE" "$NOM"
