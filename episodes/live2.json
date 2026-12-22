@@ -1,0 +1,85 @@
+{
+ "id": "live2",
+ "idee": "Raplapla lance un live en pleine nuit pour balancer tous les secrets de Kenzo parce qu il vient de commander un nouvel oreiller",
+ "lieu": "chambre",
+ "accroche": "Le Live|DES DOSSIERS",
+ "repliques": [
+  {
+   "qui": "raplapla",
+   "texte": "On est en live ! Kenzo a pleuré devant une pub pour des croquettes !",
+   "jeu": "colere",
+   "action": "live"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Regardez ce carton Nuqéa. Il veut m'échanger contre un modèle avec des ailes.",
+   "jeu": "fier",
+   "action": "rien"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "Supprime ça ! T'as pas le droit de balancer mon historique !",
+   "jeu": "parano",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Commentaire 1 : Il s'appelle 'Petit Lapin' dans sa tête.",
+   "jeu": "neutre",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Commentaire 2 : Il fait des bruits de moteur en dormant.",
+   "jeu": "neutre",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Commentaire 3 : Il a déjà mangé du fromage du frigo.",
+   "jeu": "neutre",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Commentaire 4 : Il porte encore des chaussettes trouées.",
+   "jeu": "neutre",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Commentaire 5 : C'est un [BIP] !",
+   "propre": "Commentaire 5 : C'est un nul !",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "Laisse tomber ! La mousse à mémoire de forme est juste incroyable !",
+   "jeu": "emerveille",
+   "action": "carton"
+  },
+  {
+   "qui": "nuqea",
+   "texte": "Kenzo, ton oreiller actuel sent la défaite.",
+   "jeu": "fier",
+   "action": "rien"
+  }
+ ],
+ "ellipse": "3 H PLUS TARD",
+ "fin": "Mousse à mémoire.",
+ "fin2": "L'odeur reste.",
+ "legende": "Raplapla a tout dit... 💀 Tag ton pote qui a des secrets.",
+ "hashtags": [
+  "#humour",
+  "#live",
+  "#oreiller"
+ ],
+ "commentaires": [
+  "Il s'appelle 'Petit Lapin' dans sa tête",
+  "Il fait des bruits de moteur en dormant",
+  "Il a déjà mangé du fromage du frigo",
+  "Il porte encore des chaussettes trouées",
+  "C'est un [BIP] !"
+ ]
+}
