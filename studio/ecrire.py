@@ -12,6 +12,8 @@ def consigne():
 {(ICI / 'regles.md').read_text()}
 ## Le produit (seuls faits permis)
 {(ICI / 'produit.json').read_text()}
+## Personnages ajoutés au casting (à utiliser seulement si l'idée parle d'eux, à la place de raplapla)
+{chr(10).join(f'- {n} : {m.CARACTERE}' for n, m in CASTING.items()) or '- aucun'}
 ## Mise en scène disponible
 - lieu "parking" : kenzo et plug devant une voiture. L'oreiller neuf est dans le coffre (action "coffre").
 - lieu "chambre" : kenzo et raplapla (sur le lit). L'oreiller neuf sort d'un carton (action "carton"). plug peut aussi être là.

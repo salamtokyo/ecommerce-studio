@@ -6,6 +6,7 @@ EX.update(dodo=dict(open=.05, brow=-.2, smile=.3, mouth=.25, blush=.6), parano=d
   menace=dict(open=.6, brow=-.6, tilt=-1.2, smile=-.4, blush=0), choque=dict(wide=1, brow=1.2, smile=0, mouth=.9, blush=0), colere=dict(open=.85, brow=-.8, tilt=-1.5, smile=-.8, mouth=.6, blush=.2),
   vexe=dict(open=.55, brow=-.2, tilt=.8, smile=-.9, blush=0), fier=dict(open=.7, brow=.3, tilt=-.4, smile=.9, blush=.3), emerveille=dict(open=1.2, brow=.9, tilt=.4, smile=.8, mouth=.7, blush=.8), neutre=dict(open=.8, brow=0, smile=-.1, blush=0))
 HUMEURS = ['neutre', 'parano', 'menace', 'choque', 'colere', 'vexe', 'fier', 'emerveille', 'happy', 'worried', 'laugh', 'skeptic', 'dodo']
+from casting import CASTING
 INK = '#1E1A17'
 def _add(svg, avant='', apres=''): return svg.replace('<g id="FACE"></g>', avant + '<g id="FACE"></g>' + apres)
 def kenzo(p):
@@ -39,6 +40,7 @@ def humain(nom, e, uid, **k):
 def oreiller(nom, e, ecrase=0.0):
     """Repère : largeur ~280, centre (0,0)."""
     sy = 1 - .25 * ecrase
+    if nom in CASTING: return f'<g transform="scale(1 {sy:.3f})">{CASTING[nom].dessin(face("g", e) if e else "")}</g>'
     if nom == 'raplapla':
         b = ('<path d="M-120 -34 Q-150 -62 -112 -58 Q0 -30 108 -62 Q148 -66 124 -30 Q108 10 128 44 Q144 72 104 62 Q0 36 -106 66 Q-146 70 -124 38 Q-108 0 -120 -34Z" fill="#EFE3C4" stroke="#B9A67E" stroke-width="5"/>'
              '<ellipse cx="78" cy="20" rx="24" ry="14" fill="#D6C08A" opacity=".8"/><ellipse cx="-74" cy="30" rx="17" ry="10" fill="#D6C08A" opacity=".7"/><path d="M-98 -36 q20 14 8 30 M92 -42 q-16 14 -4 26 M-84 46 q20 -14 34 -6 M60 47 q14 -14 30 -8" stroke="#B9A67E" stroke-width="4" fill="none" stroke-linecap="round"/>'

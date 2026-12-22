@@ -2,6 +2,7 @@
 Usage : python voix.py episodes/x.json work/x bipee|propre"""
 import sys, os, json, re, time, numpy as np, soundfile as sf
 ICI = os.path.dirname(os.path.abspath(__file__)); SR = 24000
+from casting import CASTING
 VITESSE = {'kenzo': 1.12, 'plug': 1.14, 'raplapla': 1.14, 'policier': 1.14, 'nuqea': 1.05}
 MODELE = os.environ.get('TTS_MODELE', 'Qwen/Qwen3-TTS-12Hz-1.7B-Base')
 def modele():
@@ -13,7 +14,7 @@ def modele():
     raise SystemExit('Impossible de télécharger le modèle de voix. Relance le bouton 2 dans une heure.')
 def texte(r, version): return (r.get('propre') or r['texte'].replace('[BIP]', '')) if version == 'propre' else r['texte']
 CRIE = ('colere', 'choque')      # ces humeurs utilisent la voix qui explose (voix_ref/<perso>_crie.wav)
-def voix_de(r): q = r['qui']; return q + '_crie' if r.get('jeu') in CRIE and os.path.exists(f'{ICI}/voix_ref/{q}_crie.wav') else q
+def voix_de(r): q = getattr(CASTING.get(r['qui']), 'VOIX', r['qui']); return q + '_crie' if r.get('jeu') in CRIE and os.path.exists(f'{ICI}/voix_ref/{q}_crie.wav') else q
 def relief(y):
     """Mesure le jeu : variations de hauteur (demi-tons) + variations de volume. Plus c'est haut, moins c'est plat."""
     h = []; v = []
@@ -58,7 +59,7 @@ def main(epf, d, version):
             y = nettoie(np.asarray(w[0], float)); dur = len(y) / sr; att = .35 + nb * .33; ecart = abs(np.log(dur / att)); c = compris(y, parle) if ecart < .55 else 0; ok = c > .82; bonnes += ok; note = -relief(y) - 10 * c if ok else 100 + ecart - 20 * c
             if best is None or note < best[0]: best = (note, y)
             if bonnes >= 2: break
-        y = accelere(best[1], VITESSE[q]); y = y / (np.sqrt(np.mean(y ** 2)) + 1e-9) * (.135 if z.endswith('_crie') else .1); y = np.tanh(y * 1.1) / 1.1
+        y = accelere(best[1], VITESSE.get(q, 1.12)); y = y / (np.sqrt(np.mean(y ** 2)) + 1e-9) * (.135 if z.endswith('_crie') else .1); y = np.tanh(y * 1.1) / 1.1
         sf.write(f'{d}/voix/{i}.wav', y, SR); print(f'{q:9} {len(y)/SR:4.1f}s  {t}   ({time.time()-t0:.0f} s)', flush=True)
 if __name__ == '__main__':
     if sys.argv[1] == 'telecharger': print(modele()); compris(np.zeros(24000), 'a')

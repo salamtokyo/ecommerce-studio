@@ -26,7 +26,7 @@ class Film:
         s.hum = [q for q in dict.fromkeys(l['qui'] for l in s.L) if q in HUM and q != 'policier']; s.pol = any(l['qui'] == 'policier' for l in s.L)
         if s.lieu == 'parking' and 'plug' not in s.hum: s.hum.append('plug')
         if 'kenzo' not in s.hum: s.hum.insert(0, 'kenzo')
-        s.hum.sort(key=['kenzo', 'plug'].index); s.rap = any(l['qui'] == 'raplapla' for l in s.L); s.nuq_parle = any(l['qui'] == 'nuqea' for l in s.L)
+        s.hum.sort(key=['kenzo', 'plug'].index); s.vieux = next((l['qui'] for l in s.L if l['qui'] == 'raplapla' or l['qui'] in CASTING), None); s.rap = bool(s.vieux); s.nuq_parle = any(l['qui'] == 'nuqea' for l in s.L)
     def ligne(s, t):
         k = 0
         for i, l in enumerate(s.L):
@@ -38,12 +38,13 @@ class Film:
         p = seg(t, s.t_pol, s.t_pol + .5)
         if s.lieu == 'parking': d = {'kenzo': (lerp(-.6, -.8, p), 0, .42), 'plug': (lerp(.6, .0, p), 0, lerp(.35, .5, p)), 'policier': (lerp(2.4, .78, back(t, s.t_pol + .1, s.t_pol + .7)), 0, .45), 'raplapla': (.0, .98, .1), 'nuqea': (0, .93, -.35)}
         else: d = {'kenzo': (-.58, 0, .75), 'plug': (.62, 0, .6), 'policier': (lerp(2.4, .75, back(t, s.t_pol + .1, s.t_pol + .7)), 0, .7), 'raplapla': (.12, .86, -.5), 'nuqea': (.55, .72, .5)}
+        if q in CASTING: return d['raplapla'] if s.lieu == 'chambre' else (0, .34, .95)
         return d[q]
     def cam(s, t):
         k = s.ligne(t); l = s.L[k]; u = (t - l['pre']) / max(.5, l['fin'] - l['pre'])
         fin = s.tl['carte']
         if s.t_dodo <= t:
-            parle = l['qui'] == 'raplapla' and t >= l['deb'] - .15 and l['texte']
+            parle = l['qui'] == s.vieux and t >= l['deb'] - .15 and l['texte']
             if parle: return [0, 1.05, 2.5 - .25 * u, 0, .62, .1] if s.lieu == 'parking' else [0, 1.1, 2.9 - .25 * u, 0, .5, .4]
             v = (t - s.t_dodo) / 3
             return [0, 1.62, 3.1 - .15 * v, 0, .98, -.2] if s.lieu == 'parking' else [0, 2.0, 2.9 - .15 * v, 0, .75, -.8]
@@ -54,13 +55,13 @@ class Film:
         if l.get('action') == 'carton' and t < l['deb']: return [.35, 1.35, 3.1 - .3 * u, .6, .85, .4]
         if gros:
             x, y, z = s.pos(l['qui'], t); hh = {'kenzo': 1.42, 'plug': 1.52, 'policier': 1.46}.get(l['qui'], y)
-            d = {'raplapla': 2.45, 'nuqea': 2.0}.get(l['qui'], 2.15); d -= .22 * u
+            d = {'raplapla': 2.45, 'nuqea': 2.0}.get(l['qui'], 2.45 if l['qui'] in CASTING else 2.15); d -= .22 * u
             if l.get('jeu') in ('choque', 'colere'): d -= .3 * back(t, l['deb'], l['deb'] + .25)
             return [x * .72, hh + .02, z + d, x * .96, hh - .13, z]
         z = 6.3 if s.t_pol < 1e8 and t > s.t_pol else 5.3
         return [.12 * math.sin(t * .4), 1.45, z - .25 * u, 0, 1.12, 0]
     def expr(s, q, t, parle, l):
-        base = {'kenzo': 'parano', 'plug': 'menace', 'policier': 'skeptic', 'raplapla': 'vexe', 'nuqea': 'fier'}[q]
+        base = {'kenzo': 'parano', 'plug': 'menace', 'policier': 'skeptic', 'raplapla': 'vexe', 'nuqea': 'fier'}.get(q) or getattr(CASTING[q], 'HUMEUR', 'colere')
         if t > s.t_ouv + .3 and q == 'kenzo': base = 'emerveille'
         if t > s.t_pol and q in ('kenzo', 'plug'): base = 'choque' if t < s.t_pol + 1.2 else 'worried'
         nom = l.get('jeu') if parle and l.get('jeu') in EX else base
@@ -68,7 +69,7 @@ class Film:
         e = ex(nom); ph = sum(map(ord, q)) * .13
         if (t + ph) % 3.1 < .1 and e['wide'] < .5: e['open'] *= .05
         sx = s.pos(l['qui'], t)[0]; me = s.pos(q, t)[0]
-        if parle: e['lookx'] = (.0 if q == 'raplapla' else (-.7 if me > 0 else .7)); e['mouth'] = max(.02, s.bouche(q, t) * .95)
+        if parle: e['lookx'] = (.0 if q == s.vieux else (-.7 if me > 0 else .7)); e['mouth'] = max(.02, s.bouche(q, t) * .95)
         else: e['lookx'] = max(-1, min(1, (sx - me) * 1.6)); e['mouth'] = e['mouth'] * .5 if nom == 'choque' else 0
         return e
     def humain(s, q, t, c, l):
@@ -90,7 +91,7 @@ class Film:
         return place(svg, X + tr, Y - 3 * abs(math.sin(t * 8)) * m * S, S, turn=.35 * sx)
     def coussin(s, q, t, c, l, p=None, larg=.62, rot=0, ecrase=0):
         parle = l['qui'] == q and l['deb'] - .05 <= t <= l['fin'] + .1; p = p or s.pos(q, t); X, Y, S = ech(c, p, larg, 280); m = s.bouche(q, t) if parle else 0
-        e = s.expr(q, t, parle, l) if (q == 'raplapla' or s.nuq_parle) else None
+        e = s.expr(q, t, parle, l) if (q == s.vieux or s.nuq_parle) else None
         r = rot + (6 * math.sin(t * 9) * m if parle else 1.5 * nz(t, 2)); b = -30 * m * S * abs(math.sin(t * 9))
         return f'<ellipse cx="{X:.0f}" cy="{Y+66*S:.0f}" rx="{120*S:.0f}" ry="{12*S:.0f}" fill="#000" opacity=".25"/><g transform="translate({X:.1f} {Y+b:.1f}) rotate({r:.2f}) scale({S*(1-.05*m):.3f} {S*(1+.12*m):.3f})">{oreiller(q, e, ecrase)}</g>'
     def rayons(s, X, Y, R, a, t):
@@ -107,13 +108,13 @@ class Film:
             for j in range(3):
                 u = ((t * .55 + i * .31 + j / 3) % 1); hx, hy, _ = proj(c, (x, 1.3, zz)); o += f'<text x="{hx+40+60*u:.0f}" y="{hy-60-190*u:.0f}" font-family="Pop" font-weight="900" font-size="{36+38*u:.0f}" fill="#fff" stroke="#1b1f3d" stroke-width="7" paint-order="stroke" opacity="{math.sin(math.pi*u):.2f}">Z</text>'
         o = f'<clipPath id="ck"><rect x="-400" y="-400" width="1900" height="{ys+400:.0f}"/></clipPath><g clip-path="url(#ck)">{o}</g>'
-        if s.rap: o += s.coussin('raplapla', t, c, l, (.0, .60, .3) if s.lieu == 'parking' else (0, .5, .7), .52, -5, .3)
+        if s.rap: o += s.coussin(s.vieux, t, c, l, (.0, .60, .3) if s.lieu == 'parking' else (0, .5, .7), .52, -5, .3)
         return o
     def soustitre(s, t):
         for l in s.L:
             for m in l['mots']:
                 if m['a'] <= t < m['z']:
-                    mots = m['mots']; col = COUL[l['qui']]; larg = sum(len(x['m']) + 1 for x in mots); fs = min(92, int(1500 / max(1, larg)) if larg > 15 else 92)
+                    mots = m['mots']; col = COUL.get(l['qui']) or CASTING[l['qui']].COULEUR; larg = sum(len(x['m']) + 1 for x in mots); fs = min(92, int(1500 / max(1, larg)) if larg > 15 else 92)
                     lig = [mots]; 
                     if larg > 15 and len(mots) > 1:
                         best = min(range(1, len(mots)), key=lambda j: abs(sum(len(x['m']) + 1 for x in mots[:j]) - larg / 2)); lig = [mots[:best], mots[best:]]; mx = max(sum(len(x['m']) + 1 for x in g) for g in lig); fs = min(92, int(1480 / max(1, mx)))
@@ -152,12 +153,13 @@ class Film:
                 else:
                     if t > s.t_ouv - .05:
                         X2, Y2, S = proj(c, s.pos('nuqea', t))[0], proj(c, s.pos('nuqea', t))[1], ech(c, s.pos('nuqea', t), .62, 200)[2]; o += s.rayons(X2, Y2, 480 * S, back(t, s.t_ouv, s.t_ouv + .5), t)
-                    if s.rap: o += s.coussin('raplapla', t, c, l, larg=.8)
+                    if s.rap: o += s.coussin(s.vieux, t, c, l, larg=.8)
                     if t > s.t_ouv - .05:
                         r = back(t, s.t_ouv, s.t_ouv + .5); x, y, z = s.pos('nuqea', t); X, Y, S = ech(c, (x, .0, z), .62, 200); bx = f'<g transform="translate({X:.0f} {Y:.0f}) scale({S:.3f})">'
                         o += bx + '<path d="M-100 -170 L-84 -196 H84 L100 -170Z" fill="#8a5f38"/></g>' + s.coussin('nuqea', t, c, l, (x, lerp(.4, y, r), z), .66) + bx + '<rect x="-100" y="-170" width="200" height="170" fill="#C8955C"/><rect x="-18" y="-170" width="36" height="170" fill="#E2B881"/><path d="M-100 -170 l-46 34 l0 14 l46 -30Z M100 -170 l46 34 l0 14 l-46 -30Z" fill="#B07E48"/></g>'
                 qs = sorted(s.hum + (['policier'] if s.pol and t > s.t_pol else []), key=lambda q: s.pos(q, t)[2])
                 o += ''.join(s.humain(q, t, c, l) for q in qs)
+                if s.lieu == 'parking' and s.vieux in CASTING: o += s.coussin(s.vieux, t, c, l, larg=.75)
             o += '<rect width="1080" height="1920" fill="url(#vig)"/>'
             if t > s.t_live and t < s.t_dodo: o += s.live(t)
             if s.t_dodo <= t < s.t_dodo + 1.5:

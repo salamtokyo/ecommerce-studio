@@ -1,0 +1,58 @@
+name: "3. Demander un personnage au développeur"
+run-name: "${{ inputs.action }} : ${{ inputs.nom }}"
+on:
+  workflow_dispatch:
+    inputs:
+      nom: { description: "Nom court, en minuscules sans accent (ex. ballon)", required: true }
+      demande: { description: "Décris l'objet et son caractère (inutile pour accepter)", required: false, default: "" }
+      action: { description: "Créer un essai, ou accepter le dernier essai", type: choice, options: ["Créer", "Accepter"], default: "Créer" }
+permissions: { contents: read }
+env: { NOM: "${{ inputs.nom }}", DEMANDE: "${{ inputs.demande }}" }
+jobs:
+  creer:                       # le développeur travaille ici, sans droit d'écriture ni secret
+    if: inputs.action == 'Créer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          [[ "$NOM" =~ ^[a-z][a-z0-9]{1,19}$ ]] || { echo "::error::Nom invalide : minuscules et chiffres seulement"; exit 1; }
+          [ -n "$DEMANDE" ] || { echo "::error::Décris le personnage"; exit 1; }
+          pip install -q numpy matplotlib playwright && python -m playwright install --with-deps chromium >/dev/null; npm i -g opencode-ai --silent
+      - name: Le développeur travaille
+        run: bash studio/dev.sh "$NOM" "$DEMANDE"
+      - name: Bilan
+        if: always()
+        run: |
+          (echo "## Développeur : « $NOM »"; cat /tmp/bilan.md; echo; echo "Regarde la planche dans la branche essai-$NOM, puis relance ce bouton avec « Accepter ».") >> $GITHUB_STEP_SUMMARY
+      - run: mkdir -p /tmp/s && cp "studio/casting/$NOM.py" "out/planche-$NOM.png" /tmp/s/
+      - uses: actions/upload-artifact@v4
+        with: { name: essai, path: /tmp/s }
+  ranger:                      # seul le fichier du personnage entre, après un nouveau contrôle
+    needs: creer
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: essai, path: /tmp/s }
+      - run: |
+          python3 studio/casting_sur.py "/tmp/s/$NOM.py"
+          mkdir -p out; cp "/tmp/s/$NOM.py" studio/casting/; cp "/tmp/s/planche-$NOM.png" out/
+          git config user.name studio-dev; git config user.email studio-bot@users.noreply.github.com
+          git checkout -q -b "essai-$NOM"; git add "studio/casting/$NOM.py" "out/planche-$NOM.png"; git commit -qm "Essai du développeur : $NOM"; git push -qf origin "essai-$NOM"
+          echo "Planche : https://github.com/$GITHUB_REPOSITORY/blob/essai-$NOM/out/planche-$NOM.png" >> $GITHUB_STEP_SUMMARY
+  accepter:
+    if: inputs.action == 'Accepter'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          [[ "$NOM" =~ ^[a-z][a-z0-9]{1,19}$ ]] || exit 1
+          git fetch -q origin "essai-$NOM"; git checkout FETCH_HEAD -- "studio/casting/$NOM.py" "out/planche-$NOM.png"; python3 studio/casting_sur.py "studio/casting/$NOM.py"
+          git config user.name studio-bot; git config user.email studio-bot@users.noreply.github.com
+          git commit -qm "Casting : $NOM accepté"; git push -q; echo "« $NOM » est dans le casting. Cite-le dans une idée du bouton 1." >> $GITHUB_STEP_SUMMARY

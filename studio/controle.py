@@ -1,6 +1,7 @@
 """Vérifie un scénario avant fabrication. Usage : python controle.py episodes/x.json"""
 import json, re, sys, unicodedata
-QUI = ['kenzo', 'plug', 'raplapla', 'policier', 'nuqea']; ACTIONS = ['rien', 'coffre', 'carton', 'sirene', 'live', 'dodo']; LIEUX = ['parking', 'chambre']
+from casting import CASTING
+QUI = ['kenzo', 'plug', 'raplapla', 'policier', 'nuqea'] + list(CASTING); ACTIONS = ['rien', 'coffre', 'carton', 'sirene', 'live', 'dodo']; LIEUX = ['parking', 'chambre']
 JEUX = ['neutre', 'parano', 'menace', 'choque', 'colere', 'vexe', 'fier', 'emerveille', 'happy', 'worried', 'laugh', 'skeptic']
 SANTE = r'orthop|douleur|mal (au|de|a la) (dos|cou|nuque|tete)|soign|soulag|\bgueri|therap|\bkine|medecin|medical|cervical|torticolis|arthrose|migraine|insomni|clinique'
 GROS = r'\b(putain|merde|connard|connasse|conne?s?|encul\w*|pute|batard\w*|nique\w*|ntm|fdp|tg|salope|bordel|couilles?|chier|chiant\w*|bite)\b'
@@ -36,8 +37,9 @@ def verifie(ep):
     po = [i for i, r in enumerate(R) if r.get('action') == 'sirene']; pq = [i for i, r in enumerate(R) if r.get('qui') == 'policier']
     if pq and (not po or po[0] != pq[0]): e.append('la première réplique du policier doit porter action sirene')
     if po and not pq: e.append('action sirene : il faut un policier qui parle')
-    if dd and (dd[0] != len(R) - 1 or R[-1].get('qui') != 'raplapla'): e.append("action dodo : seulement sur la dernière réplique, dite par raplapla (les autres dorment)")
+    if dd and (dd[0] != len(R) - 1 or R[-1].get('qui') not in ['raplapla', *CASTING]): e.append("action dodo : seulement sur la dernière réplique, dite par raplapla ou un personnage du casting (les autres dorment)")
     if ep.get('lieu') == 'parking' and any(r.get('qui') == 'raplapla' and r.get('action') != 'dodo' for r in R): e.append("au parking, raplapla ne parle qu'à la fin (action dodo)")
+    if len({r.get('qui') for r in R} & {'raplapla', *CASTING}) > 1: e.append('un seul objet vexé par sketch : raplapla OU un personnage du casting')
     tout = plat(' '.join(str(ep.get(k, '')) for k in ('accroche', 'ellipse', 'fin', 'fin2', 'legende')) + ' ' + ' '.join(ep.get('hashtags', []) + ep.get('commentaires', [])) + ' ' + ' '.join(r.get('texte', '') + ' ' + (r.get('propre') or '') for r in R))
     for nom, rg in (('santé', SANTE), ('gros mot en clair', GROS), ('sujet interdit', SENSIBLE)):
         if m := re.search(rg, tout): e.append(f'{nom} : « {m.group(0)} » est interdit')
