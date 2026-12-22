@@ -1,6 +1,6 @@
 """Voix gratuites, sans clé : Qwen3-TTS (Apache 2.0) sur le processeur de GitHub, à partir de 5 voix inventées (voix_ref/).
 Usage : python voix.py episodes/x.json work/x bipee|propre"""
-import sys, os, json, re, numpy as np, soundfile as sf
+import sys, os, json, re, time, numpy as np, soundfile as sf
 ICI = os.path.dirname(os.path.abspath(__file__)); SR = 24000
 VITESSE = {'kenzo': 1.04, 'plug': 1.06, 'raplapla': 1.1, 'policier': 1.1, 'nuqea': 1.0}
 MODELE = os.environ.get('TTS_MODELE', 'Qwen/Qwen3-TTS-12Hz-1.7B-Base')
@@ -21,7 +21,8 @@ def accelere(y, f):
 def main(epf, d, version):
     import torch; from qwen_tts import Qwen3TTSModel
     torch.set_num_threads(os.cpu_count()); ep = json.load(open(epf)); os.makedirs(d + '/voix', exist_ok=True); refs = json.load(open(ICI + '/voix_ref/textes.json'))
-    m = Qwen3TTSModel.from_pretrained(modele(), device_map='cpu', dtype=torch.bfloat16); P = {}
+    rapide = any(x in open('/proc/cpuinfo').read() for x in ('amx_bf16', 'avx512_bf16')) if os.path.exists('/proc/cpuinfo') else False
+    t0 = time.time(); m = Qwen3TTSModel.from_pretrained(modele(), device_map='cpu', dtype=torch.bfloat16 if rapide else torch.float32); P = {}; print(f'modèle prêt en {time.time()-t0:.0f} s (bf16={rapide})', flush=True)
     for i, r in enumerate(ep['repliques']):
         t = texte(r, version).strip(); q = r['qui']
         parle = re.sub(r'\s*\[BIP\]\s*([!?.…]*)', r'\1', t).strip()
@@ -34,5 +35,7 @@ def main(epf, d, version):
             if best is None or note < best[0]: best = (note, y)
             if note < .55: break
         y = accelere(best[1], VITESSE[q]); y = y / (np.sqrt(np.mean(y ** 2)) + 1e-9) * .1; y = np.tanh(y * 1.1) / 1.1
-        sf.write(f'{d}/voix/{i}.wav', y, SR); print(f'{q:9} {len(y)/SR:4.1f}s  {t}', flush=True)
-if __name__ == '__main__': main(*sys.argv[1:4])
+        sf.write(f'{d}/voix/{i}.wav', y, SR); print(f'{q:9} {len(y)/SR:4.1f}s  {t}   ({time.time()-t0:.0f} s)', flush=True)
+if __name__ == '__main__':
+    if sys.argv[1] == 'telecharger': print(modele())
+    else: main(*sys.argv[1:4])
