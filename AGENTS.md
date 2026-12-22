@@ -3,7 +3,7 @@
 Ta seule mission : créer UN fichier `studio/casting/<nom>.py` qui dessine un nouveau personnage-objet parlant (SVG écrit en Python). Ne modifie aucun autre fichier.
 
 1. Lis `studio/casting/reveil.py` : c'est le modèle exact à suivre (COULEUR, VOIX, HUMEUR, CARACTERE, dessin(visage)).
-2. Écris `studio/casting/<nom>.py`. Code simple : seul `import math` est permis, pas de fichier, pas de réseau.
+2. Écris `studio/casting/<nom>.py`. Code simple : seul `import math` est permis, pas de fichier, pas de réseau. Aucun nom ne commence par « _ », pas de lambda ni de classe.
 3. Lance `python studio/planche.py <nom>` et corrige jusqu'à obtenir « OK ».
 4. Si tu peux voir les images, regarde `out/planche-<nom>.png` et améliore le dessin une fois.
 
