@@ -1,0 +1,66 @@
+{
+ "id": "reveiltest3",
+ "idee": "Le réveil sonne pour la neuvième fois et Raplapla refuse de lâcher la tête de Kenzo",
+ "lieu": "chambre",
+ "accroche": "9E SONNERIE|OTAGE DU LIT",
+ "repliques": [
+  {
+   "qui": "raplapla",
+   "texte": "Neuvième sonnerie, espèce de [BIP] !",
+   "propre": "Neuvième sonnerie, espèce de larve !",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "Lâche ma tête, j'ai entretien !",
+   "jeu": "choque",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "T'as bavé à 4 h !",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "Tu pues la sueur de 2019 !",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Bouge, j'avale ton réveil, gros [BIP] !",
+   "propre": "Bouge, j'avale ton réveil, gros boulet !",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "nuqea",
+   "texte": "J'ai un creux au centre, moi.",
+   "jeu": "fier",
+   "action": "carton"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Partez ! Je garde son chargeur !",
+   "jeu": "colere",
+   "action": "rien"
+  }
+ ],
+ "ellipse": "",
+ "fin": "Creux au centre.",
+ "fin2": "Chargeur disparu.",
+ "legende": "9 sonneries ratées. Tag celui que son oreiller garde en otage.",
+ "hashtags": [
+  "#humour",
+  "#sommeil",
+  "#oreiller"
+ ],
+ "commentaires": [],
+ "duree": 15,
+ "format": "carre",
+ "ton": "cash",
+ "soustitres": true
+}
