@@ -124,11 +124,12 @@ class Film:
                     return f'<g transform="translate(520 1330) scale({pop:.3f})">{o}</g>'
         return ''
     def live(s, t):
-        a = seg(t, s.t_live, s.t_live + .3); o = f'<g opacity="{a:.2f}"><rect x="60" y="250" width="170" height="66" rx="12" fill="#F0324B"/><text x="145" y="298" text-anchor="middle" font-family="Pop" font-weight="900" font-size="40" fill="#fff">LIVE</text><rect x="244" y="250" width="200" height="66" rx="12" fill="#000" opacity=".5"/><text x="344" y="297" text-anchor="middle" font-family="Pop" font-weight="700" font-size="36" fill="#fff">{int(12+ (t-s.t_live)**2*260)} vus</text>'
+        d0 = max(s.t_live, s.tl.get('titre_fin', 2.4)); a = seg(t, d0, d0 + .3); o = f'<g opacity="{a:.2f}"><rect x="60" y="250" width="170" height="66" rx="12" fill="#F0324B"/><text x="145" y="298" text-anchor="middle" font-family="Pop" font-weight="900" font-size="40" fill="#fff">LIVE</text><rect x="244" y="250" width="200" height="66" rx="12" fill="#000" opacity=".5"/><text x="344" y="297" text-anchor="middle" font-family="Pop" font-weight="700" font-size="36" fill="#fff">{int(12+ (t-s.t_live)**2*260)} vus</text>'
         com = s.ep.get('commentaires') or ['mdrrr', 'il est cramé', 'NON 😭', 'balance tout', 'la bave jpp']
+        p = min(len(com) - 1, max(0, (t - s.t_live - .5) / 1.6))     # 3 commentaires visibles, sous les sous-titres
         for i, x in enumerate(com):
-            d = t - s.t_live - .5 - i * .9
-            if d > 0: o += f'<text x="60" y="{1640 - max(0, (min(len(com), (t - s.t_live - .5) / .9) - i - 1)) * 58:.0f}" font-family="Pop" font-weight="700" font-size="38" fill="#fff" stroke="#000" stroke-width="6" paint-order="stroke" opacity="{min(1,d*5):.2f}">{x}</text>'
+            d = t - s.t_live - .5 - i * 1.6
+            if d > 0 and p - i < 2.9: o += f'<text x="60" y="{1650 - max(0, p - i) * 56:.0f}" font-family="Pop" font-weight="700" font-size="38" fill="#fff" stroke="#000" stroke-width="6" paint-order="stroke" opacity="{min(1, d*5, max(0, (2.9-(p-i))*3)):.2f}">{x.replace('&','et').replace('<','')}</text>'
         for j in range(8):
             u = (t * .5 + j * .137) % 1; o += f'<text x="{930+40*math.sin(u*9+j):.0f}" y="{1650-650*u:.0f}" font-size="{50+20*(j%3)}" fill="#ff4b6e" opacity="{(1-u):.2f}">♥</text>'
         return o + '</g>'

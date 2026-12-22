@@ -41,6 +41,7 @@ def verifie(ep):
         if m := re.search(rg, tout): e.append(f'{nom} : « {m.group(0)} » est interdit')
     ac = ep.get('accroche', '').split('|')
     if not 1 <= len(ac) <= 2 or max(map(len, ac)) > 20: e.append('accroche : 1 ou 2 lignes de 20 caractères maximum, séparées par |')
+    if 'nuqea' in plat(ep.get('fin', '') + ep.get('fin2', '')): e.append("fin et fin2 : ne répète pas le nom de la marque, il est déjà affiché au-dessus")
     if max(len(ep.get('fin', '')), len(ep.get('fin2', ''))) > 30: e.append('fin et fin2 : 30 caractères maximum')
     return e
 if __name__ == '__main__':
