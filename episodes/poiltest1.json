@@ -1,0 +1,67 @@
+{
+ "id": "poiltest1",
+ "idee": "Raplapla trouve un poil inconnu sur le nouvel oreiller et accuse Kenzo de le tromper",
+ "lieu": "chambre",
+ "accroche": "Un poil inconnu|sur le neuf",
+ "repliques": [
+  {
+   "qui": "raplapla",
+   "texte": "C'est quoi ce poil sur ton oreiller neuf gros [BIP] !",
+   "propre": "C'est quoi ce poil sur ton oreiller neuf espèce de traître !",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "C'est tombé du carton t'es fou !",
+   "jeu": "fier",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Le carton il a pas de barbe toi si gros [BIP] !",
+   "propre": "Le carton il a pas de barbe toi si menteur !",
+   "jeu": "colere",
+   "action": "carton"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "J'ai dormi dessus une heure à 4 h !",
+   "jeu": "choque",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Tu trompes avec un inconnu sur mon lit !",
+   "jeu": "colere",
+   "action": "rien"
+  },
+  {
+   "qui": "kenzo",
+   "texte": "Lui reprend sa forme toi tu reprends rien !",
+   "jeu": "fier",
+   "action": "rien"
+  },
+  {
+   "qui": "raplapla",
+   "texte": "Dors bien ce poil c'est le mien gros [BIP] !",
+   "propre": "Dors bien ce poil c'est le mien pauvre type !",
+   "jeu": "menace",
+   "action": "dodo"
+  }
+ ],
+ "ellipse": "2 MIN PLUS TARD",
+ "fin": "C'était son poil.",
+ "fin2": "Piégé tout seul.",
+ "legende": "Il accuse tout le monde et c'était son poil. Tag le jaloux du groupe.",
+ "hashtags": [
+  "#humour",
+  "#jalousie",
+  "#oreiller"
+ ],
+ "commentaires": [],
+ "duree": 30,
+ "format": "horizontal",
+ "ton": "trash",
+ "soustitres": true
+}
