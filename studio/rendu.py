@@ -11,6 +11,7 @@ def E(u): u = max(0., min(1., u)); return u * u * (3 - 2 * u)
 def seg(t, a, b): return E((t - a) / (b - a))
 def back(t, a, b):
     u = max(0., min(1., (t - a) / (b - a))); return 1 + 2.4 * (u - 1) ** 3 + 1.4 * (u - 1) ** 2
+def L2(a, b, u): return (lerp(a[0], b[0], u), lerp(a[1], b[1], u))
 def nz(t, p, f=1.): return math.sin(t * 1.3 * f + p) * .6 + math.sin(t * 2.9 * f + p * 1.7) * .3
 def proj(c, p):
     pos = np.array(c[:3], float); f = np.array(c[3:6], float) - pos; f /= np.linalg.norm(f); r = np.cross(f, [0, 1, 0]); r /= np.linalg.norm(r); u = np.cross(r, f); d = np.array(p, float) - pos
@@ -75,11 +76,13 @@ class Film:
         x, y, z = s.pos(q, t); X, Y, S = ech(c, (x, y, z), HUM[q][1], 352); sx = -1 if x > 0 else 1; ph = len(q) * 1.7
         tr = 1.5 * math.sin(t * 38) if e['wide'] > .5 or (q == 'kenzo' and not parle and t < s.t_ouv) else 0
         aR, aL = (-8 + 3 * nz(t, ph), -12), (8 + 3 * nz(t, ph + 2), 12)
+        rep = {'plug': ((-20, 62), (20, -62)), 'kenzo': ((-30, -125), (30, 125)) if s.t_ouv < t < s.t_pol else ((-8, -12), (8, 12))}.get(q, ((-8, -12), (8, 12)))
         if parle:
             g = min(1, (t - l['deb']) * 4); k = math.sin(t * 6.3 + ph)
             aR = (lerp(-8, -38 + 10 * k, g), lerp(-12, -95 + 22 * k, g)); aL = (lerp(8, 22 - 6 * k, g), lerp(12, 70 + 18 * k, g))
             if q == 'plug': aL = (18, 100 + 6 * k); aR = (-14, -118 + 5 * k)
             if q == 'policier': aR = (-20, -8); aL = (lerp(8, 62, g), lerp(12, 58 + 8 * k, g))
+            h = E(min((t - l['deb'] + .05) * 5, (l['fin'] + .1 - t) * 5)); aR = L2(rep[0], aR, h); aL = L2(rep[1], aL, h)   # entrée et sortie de geste douces
         elif q == 'plug': aR, aL = (-20, 62), (20, -62)
         elif q == 'kenzo' and t > s.t_ouv and t < s.t_pol: aR, aL = (-30, -125 + 4 * nz(t, 1)), (30, 125)
         if s.t_pol < t < s.t_dodo and q in ('kenzo', 'plug') and not parle: r = back(t, s.t_pol + .3, s.t_pol + .6); aR, aL = (lerp(-8, -150, r), lerp(-12, -25, r)), (lerp(8, 150, r), lerp(12, 25, r))

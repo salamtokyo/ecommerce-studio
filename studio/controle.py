@@ -22,6 +22,9 @@ def verifie(ep):
         if '[BIP]' in t and not re.search(r'\[BIP\]\s*[!?.…]*$', t): e.append(f'réplique {i} : [BIP] seulement en tout dernier mot de la réplique')
         if t.count('[BIP]') > 1: e.append(f'réplique {i} : un seul [BIP]')
         if '[BIP]' in t and (not r.get('propre') or 'BIP' in r['propre']): e.append(f'réplique {i} : il manque la version « propre » sans [BIP]')
+    for i in range(2, len(R)):
+        if R[i].get('qui') == R[i-1].get('qui') == R[i-2].get('qui'): e.append(f'réplique {i+1} : le même personnage parle trois fois de suite, il faut un dialogue'); break
+    if any(re.search(r'commentaire|abonnes|\*|:\s', plat(r.get('texte', ''))) for r in R): e.append('une réplique est une phrase dite à voix haute : pas de « commentaire 1 : », pas de titre ni de deux-points')
     if not 35 <= mots <= 105: e.append(f'il faut 35 à 105 mots en tout (ici {mots})')
     if ep.get('lieu') == 'parking' and 'carton' in vu: e.append('action carton : seulement dans la chambre')
     if ep.get('lieu') == 'chambre' and 'coffre' in vu: e.append('action coffre : seulement dans le parking')

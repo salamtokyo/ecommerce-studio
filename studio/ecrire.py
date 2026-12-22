@@ -15,10 +15,11 @@ def consigne():
 ## Mise en scène disponible
 - lieu "parking" : kenzo et plug devant une voiture. L'oreiller neuf est dans le coffre (action "coffre").
 - lieu "chambre" : kenzo et raplapla (sur le lit). L'oreiller neuf sort d'un carton (action "carton"). plug peut aussi être là.
-- action "sirene" : gyrophares, le policier débarque (sur sa première réplique). "live" : la scène devient un direct avec commentaires (remplis "commentaires", 5 réactions courtes).
+- action "sirene" : gyrophares, le policier débarque (sur sa première réplique). "live" : la scène devient un direct avec commentaires (remplis le champ "commentaires" avec 5 réactions courtes du public, affichées à l'écran, jamais lues dans les répliques).
 - action "dodo" : coupe, tout le monde ronfle sur l'oreiller neuf ; seulement sur la DERNIÈRE réplique, dite par raplapla, vexé. "ellipse" est l'écriteau de cette coupe (ex. 3 H PLUS TARD).
 - Chaque action sert une seule fois. Les autres répliques ont action "rien".
 - "propre" : la même réplique sans gros mot si elle contient [BIP], sinon chaîne vide.
+- C'est un dialogue : les personnages se répondent du tac au tac, jamais trois répliques de suite pour le même.
 - 7 à 10 répliques, 16 mots maximum chacune, 45 à 85 mots en tout.
 - "accroche" : titre choc affiché dès la première image, 2 lignes de 20 caractères maximum séparées par |.
 - "fin" et "fin2" : deux phrases très courtes sur l'écran final (30 caractères maximum), fin2 est la vanne.
