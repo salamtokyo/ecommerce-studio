@@ -179,8 +179,8 @@ async def rendre(ep, tl, out, images):
     os.makedirs(out, exist_ok=True); F = Film(ep, tl)
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-accelerated-2d-canvas', '--disable-gpu-rasterization'])
-        g = await b.new_page(viewport=dict(width=W, height=H)); g.on('pageerror', lambda e: print('ERREUR PAGE', e))
-        await g.goto(f'http://127.0.0.1:{srv.server_port}/scene.html?lieu={ep["lieu"]}'); await g.wait_for_function('window.READY===true', timeout=120000)
+        g = await b.new_page(viewport=dict(width=W, height=H)); g.on('pageerror', lambda e: print('ERREUR PAGE', e)); g.on('console', lambda m: print('CONSOLE', m.text[:300]) if m.type == 'error' else None)
+        await g.goto(f'http://127.0.0.1:{srv.server_port}/scene.html?lieu={ep["lieu"]}'); await g.wait_for_function('window.READY===true', timeout=45000)
         for i in images:
             c, q, o = F.image(i / FPS); u = await g.evaluate('([t,c,q,o])=>window.R(t,c,q,o)', [i / FPS, c, q, o]); open(f'{out}/f{i:05d}.jpg', 'wb').write(base64.b64decode(u.split(',', 1)[1]))
         await b.close()

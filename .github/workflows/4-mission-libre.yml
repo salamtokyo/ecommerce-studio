@@ -1,0 +1,82 @@
+name: "4. Mission libre au développeur"
+run-name: "${{ inputs.action }} : ${{ inputs.nom }}"
+on:
+  workflow_dispatch:
+    inputs:
+      nom: { description: "Nom court de l'épisode (ex. kebab)", required: true }
+      mission: { description: "Ce qu'il doit faire (inutile pour accepter)", required: false, default: "" }
+      action: { description: "Lancer la mission, ou accepter le résultat", type: choice, options: ["Lancer", "Accepter"], default: "Lancer" }
+permissions: { contents: read }
+env:
+  NOM: ${{ inputs.nom }}
+  MISSION: ${{ inputs.mission }}
+  PLAYWRIGHT_BROWSERS_PATH: /home/runner/pw
+jobs:
+  coder:                       # liberté totale, mais sur une copie : ni secret, ni droit d'écriture
+    if: inputs.action == 'Lancer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          [[ "$NOM" =~ ^[a-z][a-z0-9]{1,19}$ ]] && [ -n "$MISSION" ] || { echo "::error::Nom en minuscules et mission obligatoires"; exit 1; }
+          sudo apt-get -qq update && sudo apt-get -qq install -y fonts-noto-color-emoji >/dev/null
+          pip install -q numpy scipy soundfile matplotlib opencv-python-headless playwright && python -m playwright install --with-deps chromium >/dev/null
+          (cd studio && npm install --silent); npm i -g opencode-ai --silent; git config --global user.name dev; git config --global user.email dev@users.noreply.github.com
+      - name: Le développeur travaille
+        run: bash studio/mission.sh "$NOM" "$MISSION"
+      - name: Bilan
+        if: always()
+        run: |
+          (echo "## Mission « $NOM »"; cat /tmp/bilan.md) >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with: { name: code, path: /tmp/bon }
+  filmer:                      # vraie vidéo avec les voix, toujours sans droit d'écriture
+    needs: coder
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: code, path: /tmp/bon }
+      - run: "[ ! -s /tmp/bon/mission.patch ] || git apply --binary /tmp/bon/mission.patch"
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: studio/requirements.txt }
+      - uses: actions/cache/restore@v4
+        with: { path: ~/.cache/huggingface, key: voix-qwen3-tts-1.7b-v1 }
+      - run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg sox fonts-noto-color-emoji >/dev/null
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q -r studio/requirements.txt
+          python -m playwright install --with-deps chromium >/dev/null; (cd studio && npm install --silent)
+          HF_HUB_DISABLE_XET=1 python studio/voix.py telecharger; bash studio/fabriquer.sh "$NOM" bipee
+      - uses: actions/upload-artifact@v4
+        with: { name: video, path: "out/${{ inputs.nom }}*" }
+  ranger:
+    needs: [coder, filmer]
+    if: always() && needs.coder.result == 'success'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/a }
+      - run: |
+          git checkout -q -b "mission-$NOM"; git apply --binary --index /tmp/a/code/mission.patch; mkdir -p out; cp /tmp/a/code/*.png /tmp/a/video/* out/ 2>/dev/null || true
+          git config user.name studio-dev; git config user.email studio-bot@users.noreply.github.com
+          git add -A; git commit -qm "Mission libre : $NOM"; git push -qf origin "mission-$NOM"
+          echo "Résultat : https://github.com/$GITHUB_REPOSITORY/tree/mission-$NOM/out" >> $GITHUB_STEP_SUMMARY
+  accepter:
+    if: inputs.action == 'Accepter'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: |
+          [[ "$NOM" =~ ^[a-z][a-z0-9]{1,19}$ ]] || exit 1
+          git config user.name studio-bot; git config user.email studio-bot@users.noreply.github.com
+          git merge --no-edit "origin/mission-$NOM"; git push -q; echo "Mission « $NOM » ajoutée au studio." >> $GITHUB_STEP_SUMMARY
