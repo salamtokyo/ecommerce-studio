@@ -4,7 +4,7 @@ from controle import *
 ICI = pathlib.Path(__file__).resolve().parent; EPI = ICI.parent / 'episodes'
 S = lambda **k: dict(type='string', **k)
 SCHEMA = dict(type='object', additionalProperties=False, required=['lieu', 'accroche', 'repliques', 'ellipse', 'fin', 'fin2', 'legende', 'hashtags', 'commentaires'], properties=dict(
-    lieu=S(enum=LIEUX), accroche=S(), repliques=dict(type='array', minItems=4, maxItems=19, items=dict(type='object', additionalProperties=False, required=['qui', 'texte', 'propre', 'jeu', 'action'], properties=dict(qui=S(enum=QUI), texte=S(), propre=S(), jeu=S(enum=JEUX), action=S(enum=ACTIONS)))),
+    lieu=S(enum=LIEUX), accroche=S(), repliques=dict(type='array', minItems=4, maxItems=23, items=dict(type='object', additionalProperties=False, required=['qui', 'texte', 'propre', 'jeu', 'action'], properties=dict(qui=S(enum=QUI), texte=S(), propre=S(), jeu=S(enum=JEUX), action=S(enum=ACTIONS)))),
     ellipse=S(), fin=S(), fin2=S(), legende=S(), hashtags=dict(type='array', items=S(), minItems=2, maxItems=3), commentaires=dict(type='array', items=S(), minItems=0, maxItems=5)))
 REG = {}      # réglages de l'appli : duree, format, lieu, vedette, ton
 TONS = {'piquant': 'Ton PIQUANT : provocant et moqueur mais sans aucun gros mot, donc aucun [BIP].', 'cash': 'Ton CASH : insultes bipées, 1 à 3 [BIP].', 'trash': 'Ton SANS FILTRE : très agressif, humiliant et absurde, 3 ou 4 [BIP] (2 si la vidéo dure 15 secondes), sans jamais franchir les interdits absolus.'}
@@ -25,7 +25,7 @@ def consigne():
 - Chaque action sert une seule fois. Les autres répliques ont action "rien".
 - "propre" : la même réplique sans gros mot si elle contient [BIP], sinon chaîne vide.
 - C'est un dialogue : les personnages se répondent du tac au tac, jamais trois répliques de suite pour le même.
-- LONGUEUR OBLIGATOIRE : {rn} à {rx} répliques, 16 mots maximum chacune, {mn} à {mx} mots en tout. Compte-les.{' Pas d action dodo : trop long pour 15 secondes.' if REG.get('duree') == 15 else ''}
+- LONGUEUR OBLIGATOIRE : {rn} à {rx} répliques, 16 mots maximum chacune, {mn} à {mx} mots en tout. Compte-les. Vise le milieu de la fourchette.{' Pas d action dodo : trop long pour 15 secondes.' if REG.get('duree') == 15 else ''}
 - {TONS[REG.get('ton', 'cash')]}
 - "accroche" : titre choc affiché dès la première image, 2 lignes de 20 caractères maximum séparées par |.
 - "fin" et "fin2" : deux phrases très courtes sur l'écran final (30 caractères maximum), fin2 est la vanne.
