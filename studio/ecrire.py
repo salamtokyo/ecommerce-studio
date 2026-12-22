@@ -26,6 +26,11 @@ def consigne():
 ## Deux exemples du niveau attendu (ne les recopie pas)
 {ex}
 Réponds uniquement avec le JSON."""
+RELIT = ("Tu es l'auteur le plus drôle et le plus sévère de l'équipe. Réécris ce sketch en gardant la structure et l'idée : "
+ "1) remplace chaque réplique molle ou explicative par une attaque, un aveu honteux ou une mauvaise foi, avec un détail ultra précis et visuel ; "
+ "2) la première réplique doit accuser ou menacer, jamais saluer ; 3) la dernière réplique est une vraie chute, inattendue, qui retourne la situation ; "
+ "4) français parlé impeccable, zéro faute de genre ou d'accord, y compris dans l'accroche ; 5) aucune phrase de publicité ; fin2 est une vanne liée au sketch. "
+ "Garde les mêmes règles, contraintes et actions. Réponds uniquement avec le JSON complet.")
 def appel(url, cle, modele, msgs, schema, delai):
     b = dict(model=modele, messages=msgs, temperature=.9, response_format=dict(type='json_schema', json_schema=dict(name='sketch', schema=SCHEMA, strict=True)) if schema else dict(type='json_object'))
     if not cle: b.update(max_tokens=1800, chat_template_kwargs=dict(enable_thinking=False))
@@ -48,15 +53,20 @@ def main(idee, nom):
     while (EPI / f'{nom}.json').exists(): nom = f'{base}-{k}'; k += 1
     best = None
     for m, url, cle, delai in fournisseurs():
-        msgs = [dict(role='system', content=consigne()), dict(role='user', content='Idée : ' + idee[:400])]
-        for essai in range(4):
-            try: ep = appel(url, cle, m, msgs, True, delai)
-            except Exception as x: print(m, 'indisponible :', type(x).__name__, str(x)[:160], flush=True); break
-            for r in ep['repliques']:
-                if not r.get('propre'): r.pop('propre', None)
-            e = verifie(ep); print(m, 'essai', essai + 1, e or 'conforme', flush=True)
-            if not e: best = ep; break
-            msgs += [dict(role='assistant', content=json.dumps(ep, ensure_ascii=False)), dict(role='user', content='Corrige ces points et renvoie tout le JSON : ' + ' ; '.join(e))]; msgs = msgs[:2] + msgs[-2:]
+        sys_ = dict(role='system', content=consigne()); dem = dict(role='user', content='Idée : ' + idee[:400] + ('\nUtilise l\'action "live" et remplis "commentaires".' if re.search(r'\b(live|direct)\b', plat(idee)) else ''))
+        for passe in (1, 2):          # 1 = premier jet, 2 = réécriture plus drôle
+            if passe == 2 and not best: break
+            msgs = [sys_, dem] + ([dict(role='assistant', content=json.dumps(best, ensure_ascii=False)), dict(role='user', content=RELIT)] if passe == 2 else [])
+            for essai in range(4 if passe == 1 else 2):
+                try: ep = appel(url, cle, m, msgs, True, delai)
+                except Exception as x: print(m, 'indisponible :', type(x).__name__, str(x)[:160], flush=True); break
+                for r in ep['repliques']:
+                    if not r.get('propre') or r['propre'] == r['texte']: r.pop('propre', None)
+                e = verifie(ep)
+                if re.search(r'\b(live|direct)\b', plat(idee)) and not any(r['action'] == 'live' for r in ep['repliques']): e.append('mets action live sur la réplique où le direct commence')
+                print(m, 'passe', passe, 'essai', essai + 1, e or 'conforme', flush=True)
+                if not e: best = ep; break
+                msgs = [sys_, dem, dict(role='assistant', content=json.dumps(ep, ensure_ascii=False)), dict(role='user', content='Corrige ces points et renvoie tout le JSON : ' + ' ; '.join(e))]
         if best: break
     if not best: raise SystemExit("::error::L'IA n'a pas réussi à écrire un scénario conforme. Relance avec une idée formulée autrement.")
     ep = dict(id=nom, idee=idee, **best); (EPI / f'{nom}.json').write_text(json.dumps(ep, ensure_ascii=False, indent=1)); (EPI / 'dernier.txt').write_text(nom)
